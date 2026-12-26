@@ -1,0 +1,35 @@
+{
+  "tests": 3458,
+  "global": {
+    "lines": 100,
+    "branches": 98.4,
+    "functions": 100
+  },
+  "files": {
+    "src/index.ts": {
+      "lines": 100,
+      "branches": 100,
+      "functions": 100
+    },
+    "src/parser.ts": {
+      "lines": 100,
+      "branches": 98.4,
+      "functions": 100
+    },
+    "src/review.ts": {
+      "lines": 100,
+      "branches": 100,
+      "functions": 100
+    },
+    "src/links.ts": {
+      "lines": 100,
+      "branches": 100,
+      "functions": 100
+    },
+    "src/modifiers.ts": {
+      "lines": 100,
+      "branches": 96.5,
+      "functions": 100
+    }
+  }
+}

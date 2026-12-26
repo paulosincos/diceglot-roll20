@@ -1,0 +1,39 @@
+# Changelog
+
+## Unreleased
+
+## 2.0.4
+
+2026-12-26
+
+- Nothing changes in the package. This version was made to test how it is published.
+
+## 2.0.3
+
+2026-12-26
+
+- Nothing changes in the code. Some sentences of the docs are written in other words.
+- The recorded answers of the parity tests name their source in another way, and none of the answers changed.
+
+## 2.0.2
+
+2026-12-26
+
+- Nothing changes in the package. This version was made to test how it is published.
+
+## 2.0.1
+
+2026-12-25
+
+- The part of the parser that reads expressions was written again. Every formula gives the same tree and the same error as before. The recorded answers have the English texts of diceglot 2.2.0, and nothing else in them changed.
+- The license has one notice, and the credits name Dice Rolls as the inspiration.
+- The tests compare with recorded answers, and the engine that gave them is not in the repository. A number that is not whole can have other last digits, because a power is not the same on every system.
+- The notation page has `bonus(n)` and `penalty(n)`, the dice of Call of Cthulhu that come with diceglot 2.1.0. Nothing changes in the package.
+
+## 2.0.0
+
+2026-12-22
+
+The first stable version: the Roll20 notation, for diceglot 2.0.0 or later. The versions before it were removed.
+
+From here on, the package follows [semantic versioning](README.md#versions).

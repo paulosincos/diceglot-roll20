@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['22.18', '24']
+    steps:
+      # The engine and the narrative dice are folders beside this one, as in development.
+      - uses: actions/checkout@v6
+        with:
+          path: diceglot-roll20
+      - uses: actions/checkout@v6
+        with:
+          repository: paulosincos/diceglot
+          path: diceglot
+      - uses: actions/checkout@v6
+        with:
+          repository: paulosincos/diceglot-narrative
+          path: diceglot-narrative
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
+      - run: npm ci && npm run build
+        working-directory: diceglot
+      - run: npm ci && npm run build
+        working-directory: diceglot-narrative
+      - run: npm ci
+        working-directory: diceglot-roll20
+      - run: npm run check && npm run lint && npm run build && npm run test:coverage
+        working-directory: diceglot-roll20

@@ -1,0 +1,451 @@
+[
+  {
+    "id": "bad-random",
+    "phase": 1,
+    "match": {
+      "slice": "sources",
+      "source": "not-a-source"
+    },
+    "expect": {
+      "roll": {
+        "legacy": "*",
+        "current": {
+          "exception": {
+            "name": "TypeError"
+          }
+        }
+      }
+    },
+    "matches": {
+      "sources": {
+        "min": 74,
+        "max": 74
+      }
+    },
+    "reason": "A random that is neither a function nor a source now throws a TypeError before the roll, even in a formula without dice. The 0.1.1 engine rolled `1+2`, threw an unclear TypeError in a roll with dice, and gave functionFailed inside a function.",
+    "changelog": "Changed: a random that is not a function or a source throws a TypeError, even in a formula without dice."
+  },
+  {
+    "id": "source-error-through-functions-repeat",
+    "phase": 1,
+    "match": {
+      "slice": "sources",
+      "source": "throws",
+      "tags": [
+        "inside:repeat",
+        "kth:engine"
+      ]
+    },
+    "expect": {
+      "roll": {
+        "legacy": "*",
+        "current": {
+          "exception": {
+            "name": "Error"
+          }
+        }
+      }
+    },
+    "matches": {
+      "sources": {
+        "min": 24,
+        "max": 24
+      }
+    },
+    "reason": "An exception of the random source now reaches the caller as it is, also through a function or a modifier. In 0.1.1 it became functionFailed, or, with a try in the function or the modifier, it was swallowed and the roll went on.",
+    "changelog": "Fixes: the exception of the random source and of the callbacks now reach the caller, instead of functionFailed."
+  },
+  {
+    "id": "source-error-through-functions-custom-function",
+    "phase": 1,
+    "match": {
+      "slice": "sources",
+      "source": "throws",
+      "tags": [
+        "inside:custom-function",
+        "kth:extension"
+      ]
+    },
+    "expect": {
+      "roll": {
+        "legacy": "*",
+        "current": {
+          "exception": {
+            "name": "Error"
+          }
+        }
+      }
+    },
+    "matches": {
+      "sources": {
+        "min": 28,
+        "max": 28
+      }
+    },
+    "reason": "An exception of the random source now reaches the caller as it is, also through a function or a modifier. In 0.1.1 it became functionFailed, or, with a try in the function or the modifier, it was swallowed and the roll went on.",
+    "changelog": "Fixes: the exception of the random source and of the callbacks now reach the caller, instead of functionFailed."
+  },
+  {
+    "id": "source-error-through-functions-custom-modifier",
+    "phase": 1,
+    "match": {
+      "slice": "sources",
+      "source": "throws",
+      "tags": [
+        "inside:custom-modifier",
+        "kth:extension"
+      ]
+    },
+    "expect": {
+      "roll": {
+        "legacy": "*",
+        "current": {
+          "exception": {
+            "name": "Error"
+          }
+        }
+      }
+    },
+    "matches": {
+      "sources": {
+        "min": 10,
+        "max": 10
+      }
+    },
+    "reason": "An exception of the random source now reaches the caller as it is, also through a function or a modifier. In 0.1.1 it became functionFailed, or, with a try in the function or the modifier, it was swallowed and the roll went on.",
+    "changelog": "Fixes: the exception of the random source and of the callbacks now reach the caller, instead of functionFailed."
+  },
+  {
+    "id": "bad-value-in-custom-modifier",
+    "phase": 1,
+    "match": {
+      "slice": "sources",
+      "source": "bad-value",
+      "tags": [
+        "inside:custom-modifier",
+        "try:no",
+        "kth:extension"
+      ]
+    },
+    "expect": {
+      "roll": {
+        "legacy": {
+          "error": {
+            "code": "functionFailed"
+          }
+        },
+        "current": {
+          "exception": {
+            "name": "RangeError"
+          }
+        }
+      }
+    },
+    "matches": {
+      "sources": {
+        "min": 12,
+        "max": 12
+      }
+    },
+    "reason": "A random number outside 0 up to 1, drawn by an external modifier without a try, now throws the RangeError. In 0.1.1 the modifier turned it into functionFailed.",
+    "changelog": "Fixes: a bad random number inside an external modifier no longer becomes functionFailed."
+  },
+  {
+    "id": "host-error-through-functions",
+    "phase": 1,
+    "match": {
+      "slice": "callbacks",
+      "tags": [
+        "defect:throws",
+        "inside:repeat"
+      ]
+    },
+    "expect": {
+      "roll": {
+        "legacy": {
+          "error": {
+            "code": "functionFailed"
+          }
+        },
+        "current": {
+          "exception": {
+            "name": "Error"
+          }
+        }
+      }
+    },
+    "matches": {
+      "callbacks": {
+        "min": 6,
+        "max": 6
+      }
+    },
+    "reason": "The exception of resolve, table and pick now reaches the caller as it is, also inside a function. In 0.1.1 it became functionFailed.",
+    "changelog": "Fixes: the exception of the random source and of the callbacks now reach the caller, instead of functionFailed."
+  },
+  {
+    "id": "host-bad-return-table",
+    "phase": 1,
+    "match": {
+      "slice": "callbacks",
+      "tags": [
+        "defect:bad-return",
+        "callback:table",
+        "inside:repeat"
+      ]
+    },
+    "expect": {
+      "roll": {
+        "legacy": {
+          "error": {
+            "code": "functionFailed"
+          }
+        },
+        "current": {
+          "exception": {
+            "name": "TypeError"
+          }
+        }
+      }
+    },
+    "matches": {
+      "callbacks": {
+        "min": 2,
+        "max": 2
+      }
+    },
+    "reason": "A callback that returns the wrong shape inside a function now throws a TypeError, as it does on top of the formula. In 0.1.1 it became functionFailed. (The recorder of the parity net reads the result first, so on top of the formula both engines throw the same text.)",
+    "changelog": "Fixes: a callback that returns the wrong shape throws a clear TypeError."
+  },
+  {
+    "id": "host-bad-return-pick",
+    "phase": 1,
+    "match": {
+      "slice": "callbacks",
+      "tags": [
+        "defect:bad-return",
+        "callback:pick"
+      ]
+    },
+    "expect": {
+      "roll": {
+        "legacy": "*",
+        "current": {
+          "exception": {
+            "name": "TypeError",
+            "message": {
+              "includes": "pick"
+            }
+          }
+        }
+      }
+    },
+    "matches": {
+      "callbacks": {
+        "min": 4,
+        "max": 4
+      }
+    },
+    "reason": "A pick that returns the wrong shape now throws a TypeError that names it. In 0.1.1 it was an internal TypeError, or functionFailed inside a function.",
+    "changelog": "Fixes: a callback that returns the wrong shape throws a clear TypeError."
+  },
+  {
+    "id": "host-bad-return-resolve",
+    "phase": 1,
+    "match": {
+      "slice": [
+        "saved",
+        "callbacks"
+      ],
+      "formulaRegex": "^(?!m$)",
+      "tags": [
+        "defect:bad-return",
+        "callback:resolve"
+      ],
+      "notation": "roll20"
+    },
+    "expect": {
+      "roll": {
+        "legacy": "*",
+        "current": {
+          "exception": {
+            "name": "TypeError",
+            "message": {
+              "includes": "resolve"
+            }
+          }
+        }
+      }
+    },
+    "matches": {
+      "saved": {
+        "min": 10,
+        "max": 10
+      },
+      "callbacks": {
+        "min": 8,
+        "max": 8
+      }
+    },
+    "reason": "A resolve that returns the wrong shape now throws a TypeError that names it. In 0.1.1 it was an internal TypeError, or functionFailed inside a function. The formula `m` of the saved slice never asks `resolve` for the name `n`, so it is left out.",
+    "changelog": "Fixes: a callback that returns the wrong shape throws a clear TypeError."
+  },
+  {
+    "id": "host-bad-return-resolve-diceroller",
+    "phase": 1,
+    "match": {
+      "slice": [
+        "saved",
+        "callbacks"
+      ],
+      "formulaRegex": "^(?!m$)(?!repeat)",
+      "tags": [
+        "defect:bad-return",
+        "callback:resolve"
+      ],
+      "notation": "diceroller"
+    },
+    "expect": {
+      "roll": {
+        "legacy": "*",
+        "current": {
+          "exception": {
+            "name": "TypeError",
+            "message": {
+              "includes": "resolve"
+            }
+          }
+        }
+      }
+    },
+    "matches": {
+      "saved": {
+        "min": 8,
+        "max": 8
+      },
+      "callbacks": {
+        "min": 4,
+        "max": 4
+      }
+    },
+    "reason": "A resolve that returns the wrong shape now throws a TypeError that names it. In 0.1.1 it was an internal TypeError, or functionFailed inside a function. The formula `m` of the saved slice never asks `resolve` for the name `n`, so it is left out. The Dice Roller notation has no `repeat`, so that formula is left out.",
+    "changelog": "Fixes: a callback that returns the wrong shape throws a clear TypeError."
+  },
+  {
+    "id": "narrative-too-long",
+    "phase": 2,
+    "match": {
+      "slice": [
+        "corpus",
+        "narrative",
+        "fuzz"
+      ],
+      "notation": "narrative",
+      "minLength": 1001
+    },
+    "expect": {
+      "roll": {
+        "legacy": "*",
+        "current": {
+          "error": {
+            "code": "tooLong",
+            "vars": {
+              "max": 1000
+            }
+          }
+        }
+      },
+      "check": {
+        "legacy": "*",
+        "current": {
+          "error": {
+            "code": "tooLong",
+            "vars": {
+              "max": 1000
+            }
+          }
+        }
+      }
+    },
+    "matches": {
+      "corpus": {
+        "min": 1,
+        "max": 10
+      },
+      "narrative": {
+        "min": 1,
+        "max": 50
+      }
+    },
+    "reason": "The narrative parser now checks the length, as the other two do: a formula of dice of 1001 characters or more used to roll, and now it fails with tooLong before anything is read.",
+    "changelog": "Changed: a narrative formula longer than 1000 characters fails with tooLong."
+  },
+  {
+    "id": "stack-overflow-too-deep",
+    "phase": 2,
+    "match": {
+      "slice": "extra",
+      "tags": [
+        "phase2:stack"
+      ]
+    },
+    "expect": {
+      "roll": {
+        "legacy": "*",
+        "current": {
+          "outcome": "*"
+        }
+      }
+    },
+    "matches": {
+      "min": 3,
+      "max": 3
+    },
+    "reason": "A long chain of operators is rolled with a loop, so eight saved formulas of 400 terms each, which overflowed the stack of JavaScript in 0.1.1 (it depends on the stack, so the legacy side accepts any result), now roll.",
+    "changelog": "Fixes: a long chain of operators inside saved formulas no longer overflows the stack."
+  },
+  {
+    "id": "steps-output-limits",
+    "phase": 2,
+    "match": {
+      "slice": [
+        "narrative"
+      ],
+      "notation": "narrative",
+      "formulaRegex": "^10000g$",
+      "api": "roll"
+    },
+    "expect": {
+      "roll.value": {
+        "legacy": "*",
+        "current": "*"
+      },
+      "roll.breakdown": {
+        "legacy": "*",
+        "current": "*"
+      },
+      "roll.highlight": {
+        "legacy": "*",
+        "current": "*"
+      },
+      "roll.notes": {
+        "legacy": "*",
+        "current": "*"
+      },
+      "roll.average": {
+        "legacy": "*",
+        "current": "*"
+      },
+      "roll.error": {
+        "legacy": "*",
+        "current": "*"
+      }
+    },
+    "matches": {
+      "min": 1,
+      "max": 12
+    },
+    "reason": "The breakdown of 10000 narrative dice is longer than the 100000 characters that `limits.output` allows by default, so the roll stops with tooMuchOutput after the dice are drawn (the draws are still compared). It is the only case of the corpus, the resources and the fuzz that reaches the new limits of steps or output at the defaults; with average on, both engines refuse the roll with averageSymbols as before. A program that wants the long breakdown raises `limits.output`.",
+    "changelog": "Added: limits.steps and limits.output; a roll with a breakdown over 100000 characters, such as 10000 narrative dice, now fails with tooMuchOutput unless the limit is raised."
+  }
+]
