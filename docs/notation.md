@@ -253,6 +253,7 @@ All the rest is still a [table](#tables): `[[Weapons]]`, `[[2026-12-16]]`, `[[5]
 | `repeat(n, x)` | extension | rolls `x` again `n` times (1 to 100), one result at a time | [Try it](https://paulosincos.github.io/diceglot/#v=1&f=cmVwZWF0KDMsIDFkNik&n=roll20) |
 | `wild(trait, wild)` | extension | a Savage Worlds test | [Try it](https://paulosincos.github.io/diceglot/#v=1&f=d2lsZCgxZDghLCAxZDYhKSsy&n=roll20) |
 | `bonus(n)`, `penalty(n)` | extension | a Call of Cthulhu test, with `n` bonus or penalty dice (1 to 10); since diceglot 2.1.0 | [Try it](https://paulosincos.github.io/diceglot/#v=1&f=Ym9udXMoMSk&n=roll20) |
+| `hunger(normal, hunger, difficulty)` | extension | a test of Vampire, fifth edition; the difficulty can be left out; since diceglot 2.3.0 | [Try it](https://paulosincos.github.io/diceglot/#v=1&f=aHVuZ2VyKDRkMTA-PTYsIDJkMTA-PTYp&n=roll20) |
 
 ### `each(x)`: open into many results
 
@@ -285,6 +286,18 @@ It is the opposite of the group. What counts as a part of `x`:
 - **The breakdown** has the tens, the ones that were dropped too, and the units at the end: `bonus(1)[70d, 40, 3]` is 43.
 - **Highlight:** as in `1d100`, only for 100 and 1.
 - **`bonus` with no parentheses** is still a name: `1d20+bonus`.
+
+### `hunger(normal, hunger, difficulty)`: Vampire
+
+`hunger(4d10>=6, 2d10>=6)` is a test with four normal dice and two Hunger dice, and `hunger(4d10>=6, 2d10>=6, 3)` is the same with a difficulty of 3. It needs diceglot 2.3.0 or later.
+
+- **Successes:** each die of 6 or more is one. `hunger(4d10, 2d10)` gives the same result, and the `>=6` marks them in the breakdown. It takes only d10 (`onlyD10`), and one of the two can have no dice: `hunger(5d10, 0d10)`.
+- **Critical:** each pair of 10, of any of the dice, is worth 4 successes and not 2. The text gets the note "Critical success" (`criticalSuccess`), or "Messy critical" (`messyCritical`) when one of the 10 is on a Hunger die.
+- **Failure:** with a 1 on a Hunger die, the text gets the note "Bestial failure" (`bestialFailure`). It fails with fewer successes than the difficulty. With no difficulty, only a roll with no success is known to fail.
+- **Highlight:** the one of a success in a critical, the one of a failure in a bestial failure, and the two in a messy critical. Any other test has none.
+- **A bonus goes outside the function:** `hunger(4d10, 2d10)+1`.
+- **With `average`** it is an error (`noAverage`), as in any success count.
+- **`hunger` with no parentheses** is still a name: `1d20+hunger`.
 
 ## Free text
 
@@ -371,7 +384,7 @@ Before adding syntax, read what the [reference](https://help.roll20.net/hc/en-us
 
 | Extension | What Roll20 does with the same written form |
 | --- | --- |
-| `each`, `repeat`, `wild`, `bonus`, `penalty`, `min`, `max` and the future functions | refuses; in the middle of a calculation, cuts before the name |
+| `each`, `repeat`, `wild`, `bonus`, `penalty`, `hunger`, `min`, `max` and the future functions | refuses; in the middle of a calculation, cuts before the name |
 | names: `dex`, `1d20+dex` | refuses at the start; `1d20+dex` becomes `1d20` |
 | `d%`, `1d%` | refuses; cuts at `1` |
 | `>=`, `<=` | cuts: `3d6>=3` is worth 3 |
