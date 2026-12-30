@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Nothing changes in the code. The page of the notation has `hunger(4d10, 2d10)`, a test of Vampire, fifth edition. It needs diceglot 2.3.0 or later.
+
 ## 2.0.4
 
 2026-12-26

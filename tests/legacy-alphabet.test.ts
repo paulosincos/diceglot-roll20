@@ -23,8 +23,8 @@ test('the fuzz has every modifier of the Roll20 notation', () => {
   assert.deepEqual([...ROLL20_MODIFIER_TOKENS].sort(), ROLL20_MODIFIERS.map(([name]) => name).sort());
 });
 
-/** The functions that are newer than the first engine, which the fuzz compares with. `tests/percentile.test.ts` has their tests. */
-const NEWER = ['bonus', 'penalty'];
+/** The functions that are newer than the first engine, which the fuzz compares with. `tests/percentile.test.ts` and `tests/hunger.test.ts` have their tests. */
+const NEWER = ['bonus', 'penalty', 'hunger'];
 const functions = [...BUILT_IN.keys()].filter((name) => !NEWER.includes(name));
 
 test('the fuzz has every function of the package that the first engine had', () => {
