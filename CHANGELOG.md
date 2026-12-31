@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.0.5
+
+2026-12-30
+
 - Fixed: `reviewFormula` said that a formula with a fraction in its count, such as `(2.5)d6`, reads the same in the two notations. The Dice Roller notation rolls two dice and the Roll20 one rolls three, so it is `changed` now.
 - The page of the notation has the critical failure of `wild` as diceglot 2.3.0 counts it, with the wild die among the dice. Nothing changes in this package for it.
 - The page of the notation has `hunger(4d10, 2d10)`, a test of Vampire, fifth edition. It needs diceglot 2.3.0 or later.
