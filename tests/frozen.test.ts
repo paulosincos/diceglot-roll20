@@ -30,7 +30,7 @@ const LEFT_OUT = ['adapter.ts', 'intended-differences.json', 'extra-cases.json',
 const sha = (path: string): string => createHash('sha256').update(readFileSync(new URL(path, ROOT))).digest('hex');
 
 test('every frozen file is where frozen.json says and has the same bytes', () => {
-  assert.ok(Object.keys(frozen).length >= 22, 'frozen.json lost files');
+  assert.ok(Object.keys(frozen).length >= 27, 'frozen.json lost files');
   for (const [path, hash] of Object.entries(frozen)) {
     assert.ok(existsSync(new URL(path, ROOT)), `${path} is in frozen.json and does not exist`);
     assert.equal(
@@ -55,9 +55,8 @@ test('the five fixtures and the files of the net are frozen', () => {
     'tests/legacy/prng.ts',
     'tests/legacy/recorder.ts',
     'tests/legacy/extensions.ts',
+    'tests/legacy/cases.ts',
     'tests/parity-roll20.test.ts',
-    'tests/parity-diceroller.test.ts',
-    'tests/parity-diceroller-source.test.ts',
     'tests/parity-notations.test.ts',
     'tests/notation-cases.test.ts',
     'tests/legacy-corpus.test.ts',

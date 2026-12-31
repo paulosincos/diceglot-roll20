@@ -20,7 +20,7 @@ jobs:
       matrix:
         node: ['22.18', '24']
     steps:
-      # The engine and the narrative dice are folders beside this one, as in development.
+      # The engine is a folder beside this one, as in development.
       - uses: actions/checkout@v6
         with:
           path: diceglot-roll20
@@ -28,10 +28,6 @@ jobs:
         with:
           repository: paulosincos/diceglot
           path: diceglot
-      - uses: actions/checkout@v6
-        with:
-          repository: paulosincos/diceglot-narrative
-          path: diceglot-narrative
       - uses: actions/setup-node@v6
         with:
           node-version: ${{ matrix.node }}
@@ -39,8 +35,6 @@ jobs:
           cache-dependency-path: '*/package-lock.json'
       - run: npm ci && npm run build
         working-directory: diceglot
-      - run: npm ci && npm run build
-        working-directory: diceglot-narrative
       - run: npm ci
         working-directory: diceglot-roll20
       - run: npm run check && npm run lint && npm run build && npm run test:coverage

@@ -2,6 +2,8 @@
 
 A program that stored formulas for the **Dice Roller** notation (the Obsidian plugin) and now wants to roll them with the **Roll20** notation has a problem: some formulas look the same, and mean something else. `1d20dl1` is worth the die in the Dice Roller notation, where a drop does not act on a single die, and it is worth 0 in Roll20, which drops it. `reviewFormula` finds them, so you can move the safe ones by machine and look at the rest by hand.
 
+> **Deprecated.** `reviewFormula` works as before, and leaves in 3.0.0. A program that needs it after that can copy [its file](https://github.com/paulosincos/diceglot-roll20/blob/main/src/review.ts), which uses only what the packages export (decision [DR11](decisions.md)).
+
 ## In short
 
 ```ts

@@ -8,7 +8,7 @@ import type { DiceMessage, Highlight } from './legacy/types-0.1.1.ts';
 
 const { DiceError } = facade;
 
-/** The cases of the spec (fixtures/notation-cases.json): every group, with nothing left out. */
+/** The cases of the spec (fixtures/notation-cases.json): every group, but for the formulas that call `wild`, which are for diceglot (decision DR10). */
 
 interface Case {
   group: string;
@@ -121,17 +121,20 @@ function check(c: Case): void {
   assert.deepEqual(labels, c.labels ?? labels.map(() => undefined), `${where}: wrong labels`);
 }
 
-test('every case of the file runs, in every group', () => {
+const cases = file.cases.filter((c) => !/\bwild\s*\(/i.test(c.formula));
+
+test('every case of the file runs, but for the ones of `wild`', () => {
   assert.equal(file.cases.length, 249);
-  assert.equal(new Set(file.cases.map((c) => c.group)).size, 19);
+  assert.equal(cases.length, 234);
+  assert.equal(new Set(cases.map((c) => c.group)).size, 18);
 });
 
-for (const c of file.cases) {
+for (const c of cases) {
   test(`${c.group}: ${c.formula}${c.error ? ` fails with ${c.error}` : ''}`, () => check(c));
 }
 
 test('every case of the file ran', () => {
-  assert.equal(ran, file.cases.length);
+  assert.equal(ran, cases.length);
 });
 
 // Distribution: every face comes up about the same number of times.
@@ -180,15 +183,10 @@ test('the target of a success is rolled after the dice, once for the written die
   assert.deepEqual(value, { kind: 'number', value: 3 });
 });
 
-test('the Roll20 notation rolls a target once for all the dice, and the Dice Roller one for each die', () => {
-  const count = (formula: string, notation: 'roll20' | 'diceroller') => {
-    let draws = 0;
-    rollFormula(formula, { random: () => (draws++, 0.5) }, notation);
-    return draws;
-  };
-  assert.equal(count('4d6>(1d6)', 'roll20'), 5);
-  assert.equal(count('4d6>1d6', 'diceroller'), 8);
-  assert.equal(count('4d6>3', 'diceroller'), 4);
+test('a target is rolled once for all the dice', () => {
+  let draws = 0;
+  rollFormula('4d6>(1d6)', { random: () => (draws++, 0.5) });
+  assert.equal(draws, 5);
 });
 
 // Groups and names: details the cases do not reach

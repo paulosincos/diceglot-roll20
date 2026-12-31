@@ -33,8 +33,8 @@ engine.check('2d6', { notation: 'obsidiandiceroller' }).ok; // → true
 | --- | --- |
 | `roll20` | the notation, for the `notation` of the engine |
 | `isInlineRoll(text)`, `findLinks(text)` | tell an inline roll (`[[2d6]]`) from a table (`[[Weapons]]`), and find both in a text |
-| `reviewFormula(formula)` | finds the formulas of the Dice Roller notation that mean something else here |
-| `Link`, `Review`, `ReviewOptions` | their types |
+| `Link` | the type of what `findLinks` finds |
+| `reviewFormula(formula)`, `Review`, `ReviewOptions` | deprecated: finds the formulas of the Dice Roller notation that mean something else here. It leaves in 3.0.0 |
 
 `diceglot` is a peer dependency: the program and the notation must use the same copy of the engine.
 
@@ -55,7 +55,9 @@ The package follows [semantic versioning](https://semver.org), at its own pace: 
 
 ## Development
 
-The tests use [diceglot](https://github.com/paulosincos/diceglot) and [diceglot-narrative](https://github.com/paulosincos/diceglot-narrative) from folders beside this one. Clone them there, run `npm ci && npm run build` in each, in this order, and then `npm ci` here.
+The tests use [diceglot](https://github.com/paulosincos/diceglot) from a folder beside this one. Clone it there, run `npm ci && npm run build` in it, and then `npm ci` here.
+
+They are only of this notation: what the engine does with any notation is tested there (decision [DR10](docs/decisions.md)).
 
 ```sh
 npm run check   # types

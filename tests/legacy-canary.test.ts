@@ -26,7 +26,7 @@ const FORMULAS = ['1d6', '2d6', '2d6!', '4d6kh3', 'max(1d8, 1d6)', 'floor(1d6/2)
 function small(slice = 'corpus'): Case[] {
   const cases: Case[] = [];
   for (const formula of FORMULAS) {
-    for (const notation of ['roll20', 'diceroller'] as Notation[]) {
+    for (const notation of ['roll20'] as Notation[]) {
       for (const seed of SEEDS) {
         const resolve = (name: string): Resolved | undefined => {
           if (!Object.prototype.hasOwnProperty.call(NAMES, name)) return undefined;
@@ -68,7 +68,8 @@ async function run(adapterUnderTest: Adapter, cases: Case[] = small(), entries: 
 test('the net is quiet when nothing is wrong', async () => {
   const report = await run(adapter);
   assert.equal(describe(report), '');
-  assert.ok(report.runs >= FORMULAS.length * 6 * 2);
+  // One check, one roll and one `rollAsync` for each case.
+  assert.equal(report.runs, FORMULAS.length * SEEDS.length * 3);
 });
 
 test('a source that skips a draw is seen', async () => {

@@ -13,7 +13,6 @@
  *   `configure` cannot leak from one case to the next.
  */
 import * as api from 'diceglot';
-import { isNarrative, narrative } from 'diceglot-narrative';
 import { findLinks, isInlineRoll, reviewFormula, roll20 } from '../../src/index.ts';
 import { createRegistry } from '../engine.ts';
 import { Inexpressible } from './compare.ts';
@@ -27,7 +26,7 @@ export type { Defaults, DiceMessage, Highlight, Notation, Outcome, RollRequest, 
  * The engine the net is testing: the exports of the package, and `createRegistry`, which the package does not export anymore
  * (the frozen canary test still builds a registry with it). It is not called `engine`, so it is not mixed with the `DiceEngine` class.
  */
-export const current = { ...api, findLinks, isInlineRoll, isNarrative, reviewFormula, createRegistry };
+export const current = { ...api, findLinks, isInlineRoll, reviewFormula, createRegistry };
 
 /** One way of rolling on the current engine. It gives the result in the shape of 0.1.1. */
 export interface Variant {
@@ -61,10 +60,6 @@ export interface Pure {
   findLinks(text: string, request?: Pick<RollRequest, 'functions' | 'modifiers'>): Link[];
   isInlineRoll(inside: string, request?: Pick<RollRequest, 'functions' | 'modifiers'>): boolean;
   reviewFormula(formula: string, defaults?: Defaults): Review;
-  isNarrative(formula: string): boolean;
-  isName(name: string): boolean;
-  formatNumber(n: number): string;
-  message(code: string, vars?: Record<string, unknown>): DiceMessage;
 }
 
 const hasApply = (modifier: unknown): boolean => typeof modifier === 'object' && modifier !== null && 'apply' in modifier;
@@ -96,8 +91,8 @@ const NEW_NAME = 'obsidiandiceroller';
 /** A notation of 0.1.1 with its name of today. */
 export const currentNotation = (notation: string): string => (notation === OLD_NAME ? NEW_NAME : notation);
 
-/** The notations of 0.1.1, which had them all with no import. */
-const NOTATIONS = [roll20, api.obsidiandiceroller, narrative];
+/** The Roll20 notation, and the one of Dice Roller: the recorded errors suggest it, and some of the saved formulas are of it. */
+const NOTATIONS = [roll20, api.obsidiandiceroller];
 
 /** What a `resolve` of 0.1.1 gave, with the name of today in the notation of a saved formula. Anything else goes as it is. */
 function currentSaved(saved: unknown): unknown {
@@ -229,10 +224,6 @@ export const pure: Pure = {
   findLinks: (text, request) => findLinks(text, linkOptions(request)) as unknown as Link[],
   isInlineRoll: (inside, request) => isInlineRoll(inside, linkOptions(request)),
   reviewFormula: (formula, defaults) => reviewFormula(formula, { defaults: defaultsOf(defaults) }) as unknown as Review,
-  isNarrative,
-  isName: api.isName,
-  formatNumber: api.formatNumber,
-  message: facade.message,
 };
 
 /** The adapter as the comparer takes it. */

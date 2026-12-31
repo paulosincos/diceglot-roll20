@@ -43,30 +43,8 @@ Every formula and every roll of `documented` and of `generated` is our own (deci
 
 The formulas of `generated` were, in good part, made at random. If one fails, reduce it to the smallest piece that still fails before touching the code.
 
-## Parity with the Dice Roller notation
+## The files of the Dice Roller notation
 
-[parity-diceroller-source.json](parity-diceroller-source.json) is the true reference: what Dice Roller 11.4.2 (commit `58b3857`) does, checked in its documentation and in its code. The parity rule is in [the Dice Roller page of diceglot](https://github.com/paulosincos/diceglot/blob/main/docs/notations/diceroller.md#the-parity-rule): its documentation is the rule; where it is silent, the code; a clear defect is not copied.
+What the Dice Roller notation gives is tested by [diceglot](https://github.com/paulosincos/diceglot), which has it. Its three files are here for their formulas: the net (`legacy-corpus.test.ts`) rolls each one in the Roll20 notation, and compares it with its recorded answer.
 
-| List | Content | The test checks |
-| --- | --- | --- |
-| `documented` | the examples of the documentation, with dice chosen by us | the total and the breakdown, and the notes, when there are any |
-| `observed` | what its code gives where the documentation is silent. | the same |
-| `differences` | where we keep the documentation and not the code. `diceRoller` is only informative, and `reason` says why | the same, with our result |
-
-In `dice`, `[[3,5], 4]` is a die with faces from 3 to 5 that shows 4, and `names` feeds `resolve`.
-
-The two files below are **not parity with Dice Roller**. They prove that nothing changed since the results were recorded, and a formula was only recorded again when parity with Dice Roller 11.4.2 asked for another result.
-
-[parity-diceroller.json](parity-diceroller.json) has the results that Dice Rolls 0.3.0 gives.
-
-| Field | Meaning |
-| --- | --- |
-| `names` | what `resolve` gives |
-| `cases[].runs` | one roll per seed: `value`, `breakdown`, `highlight` and `notes`, when there are any |
-| `cases[].average` | the result with `average: true`, when there is one, with seed 1 |
-| `cases[].roll20` | in the Roll20 notation: `same` (same total), `changed` (may change) or `invalid` (error) |
-| `errors` | formulas that the Dice Roller notation refuses, with the message in English. The seed is 1. |
-
-The draw of each seed is the function `seeded` of [parity-diceroller.test.ts](../parity-diceroller.test.ts), which reads this file and the next one.
-
-[parity-diceroller-more.json](parity-diceroller-more.json) has the same format, without the field `roll20`, and was generated with the Dice Roller notation as it was on 2026-12-15, with seeds 1, 2 and 3 and, for the average, seed 1. It covers each modifier, the pairs of modifiers, each condition, each kind of die, calculated counts, names, infinite results (today they are errors) and the limits.
+[parity-diceroller.json](parity-diceroller.json) also says what each formula is in the Roll20 notation, in `cases[].roll20`: `same` (the same total), `changed` (it may change) or `invalid` (an error). [review.test.ts](../review.test.ts) and [parity-notations.test.ts](../parity-notations.test.ts) read it, with `names`, which is what `resolve` gives.

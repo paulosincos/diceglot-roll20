@@ -5,6 +5,10 @@ recorded answer: what the engine from before the first release gave for the
 same case, with the same random numbers. That engine is not here (decision
 DR7), only its answers.
 
+Only the cases of the Roll20 notation run here (decision DR10). The files also
+have the ones of the Dice Roller notation and of the narrative dice, which are
+for the packages of those notations.
+
 The answers are **never edited**, and cannot be made again. The rules of the frozen files are in the
 comment at the top of `tests/frozen.test.ts`, and each file of this folder
 says what it is in its own first comment:
@@ -21,6 +25,7 @@ says what it is in its own first comment:
 - `compare.ts`: the comparer, with the format of a case and the schema of
   `intended-differences.json` (every field of `match` and every key of
   `expect`).
+- `cases.ts`: which cases are of this package.
 - `prng.ts`, `recorder.ts`, `extensions.ts`, `resources.ts`, `generate.ts` and
   `helpers-0.1.1.ts`: the seeds, the recording table, the external functions
   and modifiers, the corpus of features, the fuzz and the helpers of the
@@ -37,4 +42,5 @@ read them.
 ## The fuzz
 
 `generate.ts` makes formulas with one grammar for each notation, and
-`legacy-fuzz.test.ts` rolls the 3000 of one seed, which are the recorded ones.
+`legacy-fuzz.test.ts` rolls the ones of this notation among the 3000 of one
+seed, which are the recorded ones.

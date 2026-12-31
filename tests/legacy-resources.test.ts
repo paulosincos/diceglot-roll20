@@ -1,5 +1,5 @@
 /**
- * The corpus of features (A5): narrative dice, saved formulas, tables, extreme
+ * The corpus of features (A5), in the Roll20 notation: saved formulas, tables, extreme
  * sources, external functions and modifiers, callbacks that fail and digit
  * dice, each slice rolled with the random numbers of its recorded answers. A
  * frozen file.
@@ -13,27 +13,30 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { adapter } from './legacy/adapter.ts';
-import type { Facade } from './legacy/adapter.ts';
 import { assertClean, compareCases, extraCases } from './legacy/compare.ts';
 import type { Case, ExtraCase } from './legacy/compare.ts';
-import { sliceCases, SLICES } from './legacy/resources.ts';
+import { ofRoll20 } from './legacy/cases.ts';
+import { SLICES, sliceCases as everyCase } from './legacy/resources.ts';
 import type { SliceName } from './legacy/resources.ts';
 import { mulberry32 } from './legacy/prng.ts';
-import type { Notation, RollRequest } from './legacy/types-0.1.1.ts';
+
+/** The slices of this package: every one but the narrative dice. */
+const OWN = SLICES.filter((slice) => slice !== 'narrative') as Exclude<SliceName, 'narrative'>[];
+
+const sliceCases = (slice: SliceName): Case[] => ofRoll20(everyCase(slice));
 
 /** The fewest cases each slice runs. */
-const MINIMUM: Record<SliceName, number> = {
-  narrative: 474,
-  saved: 1810,
-  tables: 528,
-  'no-loaders': 1368,
-  sources: 1050,
-  extensions: 480,
-  callbacks: 48,
-  digits: 384,
+const MINIMUM: Record<(typeof OWN)[number], number> = {
+  saved: 905,
+  tables: 396,
+  'no-loaders': 684,
+  sources: 1010,
+  extensions: 360,
+  callbacks: 34,
+  digits: 96,
 };
 
-for (const slice of SLICES) {
+for (const slice of OWN) {
   test(`the slice "${slice}" rolls as it was recorded`, async () => {
     const cases = sliceCases(slice);
     assert.ok(cases.length >= MINIMUM[slice], `the slice ${slice} has ${cases.length} cases, and the minimum is ${MINIMUM[slice]}`);
@@ -77,47 +80,17 @@ test('the callbacks carry the tags of the callback, the defect and the place', (
   }
 });
 
-// The d66 of each notation (A5 h).
+// The d66 (A5 h).
 
-type Answer = { check: string; roll: string };
-
-/** What a formula gives in a notation, as short text: the error code, or the breakdown. */
-function answer(engine: Pick<Facade, 'check' | 'roll'>, formula: string, notation: Notation, average = false): Answer {
-  const request: RollRequest = { notation, random: mulberry32(1), average };
-  const checked = engine.check(formula, { ...request, random: mulberry32(1) });
-  const rolled = engine.roll(formula, { ...request, random: mulberry32(1) });
-  const text = (r: { error?: { code: string }; otherNotation?: string; outcome?: { breakdown: string } }): string =>
-    r.error ? `${r.error.code}${r.otherNotation ? `, ${r.otherNotation}` : ''}` : `rolled: ${r.outcome!.breakdown}`;
-  return { check: 'error' in checked ? text(checked) : `ok ${checked.end}`, roll: text(rolled) };
+/** What a formula gives, as short text: the error code, or the breakdown. */
+function answer(formula: string, average = false): string {
+  const rolled = adapter.facade.roll(formula, { notation: 'roll20', random: mulberry32(1), average });
+  return 'error' in rolled ? rolled.error.code : `rolled: ${rolled.outcome.breakdown}`;
 }
 
-test('digit dice and d66 read in each notation as the table of the plan says', () => {
-  const engines = { current: adapter.facade };
-  const auto = 'auto' as Notation;
-  for (const [label, engine] of Object.entries(engines)) {
-    const at = (formula: string, notation: Notation, average = false): Answer => answer(engine, formula, notation, average);
-    // d66 is a die of 66 faces, with one draw, in the Roll20 and Dice Roller notations; the narrative notation does not read it.
-    for (const notation of ['roll20', 'diceroller', auto] as Notation[]) {
-      assert.match(at('d66', notation).roll, /^rolled: .*\[\d+\]/, `${label}: d66 in ${notation}`);
-    }
-    assert.equal(at('d66', 'narrative').roll, 'unexpected', `${label}: d66 in narrative`);
-    // d66%: the percent is a remainder in Roll20 (and the number after it is missing); digit dice in the Dice Roller.
-    assert.match(at('d66%', 'roll20').roll, /^endsEarly/ , `${label}: d66% in roll20`);
-    assert.match(at('d66%', 'diceroller').roll, /^rolled: .*\[\d,\d\]/, `${label}: d66% in diceroller`);
-    assert.equal(at('d66%', 'narrative').roll, 'unexpected', `${label}: d66% in narrative`);
-    assert.equal(at('d66%', auto).roll, 'endsEarly, diceroller', `${label}: d66% in auto`);
-    // d606%: three digits, and the 0 gives 0 without a draw.
-    assert.match(at('d606%', 'roll20').roll, /^endsEarly/ , `${label}: d606% in roll20`);
-    assert.match(at('d606%', 'diceroller').roll, /^rolled: .*\[\d,0,\d\]/, `${label}: d606% in diceroller`);
-    assert.equal(at('d606%', auto).roll, 'endsEarly, diceroller', `${label}: d606% in auto`);
-    // With the average on.
-    assert.match(at('1d66', 'roll20', true).roll, /33\.5/, `${label}: 1d66 average, roll20`);
-    assert.match(at('1d66', 'diceroller', true).roll, /33\.5/, `${label}: 1d66 average, diceroller`);
-    assert.equal(at('1d66', 'narrative', true).roll, 'unexpected');
-    assert.match(at('1d66', auto, true).roll, /33\.5/, `${label}: 1d66 average, auto`);
-    assert.match(at('1d66%', 'roll20', true).roll, /^endsEarly/);
-    assert.match(at('1d66%', 'diceroller', true).roll, /38\.5/, `${label}: 1d66% average, diceroller`);
-    assert.equal(at('1d66%', 'narrative', true).roll, 'unexpected');
-    assert.equal(at('1d66%', auto, true).roll, 'endsEarly, diceroller');
-  }
+test('d66 is a die of 66 faces, and the percent after it is a remainder with its number missing', () => {
+  assert.match(answer('d66'), /^rolled: .*\[\d+\]/);
+  assert.match(answer('1d66', true), /33\.5/);
+  for (const formula of ['d66%', 'd606%']) assert.equal(answer(formula), 'endsEarly', formula);
+  assert.equal(answer('1d66%', true), 'endsEarly');
 });
