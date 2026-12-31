@@ -40,18 +40,37 @@ function seen(fn: () => unknown): unknown {
   }
 }
 
+/** An answer that was recorded wrong, and the right one. */
+interface Intended {
+  recorded: unknown;
+  current: unknown;
+}
+
+/**
+ * The formulas whose recorded review was a mistake (decision DR9). An entry passes only with these two answers, and one
+ * that no input uses is an error.
+ */
+const INTENDED_REVIEWS: ReadonlyMap<string, Intended> = new Map([
+  // The Dice Roller notation rolls two dice, and the Roll20 one rolls three.
+  ['(2.5)d6', { recorded: { value: null }, current: { value: { reason: 'changed' } } }],
+]);
+
 /** Compares one call with its recorded answer for every input and fails with the first differences. */
-function assertSame<T>(label: string, inputs: Iterable<T>, onCurrent: (input: T) => unknown): number {
+function assertSame<T>(label: string, inputs: Iterable<T>, onCurrent: (input: T) => unknown, intended: ReadonlyMap<T, Intended> = new Map()): number {
   const recorded = recordedPure(label);
   const differences: string[] = [];
+  const used = new Set<T>();
   let count = 0;
   for (const input of inputs) {
     const l = recorded[count++];
     const c = seen(() => onCurrent(input));
-    if (!same(l, c)) differences.push(`${JSON.stringify(input)}: recorded ${JSON.stringify(l)} but now ${JSON.stringify(c)}`);
+    const entry = intended.get(input);
+    if (entry && same(l, entry.recorded) && same(c, entry.current)) used.add(input);
+    else if (entry || !same(l, c)) differences.push(`${JSON.stringify(input)}: recorded ${JSON.stringify(l)} but now ${JSON.stringify(c)}`);
   }
   assert.equal(count, recorded.length, `${label}: the inputs are not the recorded ones`);
   assert.deepEqual(differences.slice(0, 20), [], `${label}: ${differences.length} differences in ${count} inputs`);
+  assert.equal(used.size, intended.size, `${label}: an intended difference was not used`);
   return count;
 }
 
@@ -95,8 +114,8 @@ test('findLinks and isInlineRoll read every text the same, with and without exte
 test('reviewFormula reads every formula the same', () => {
   const list = [...formulas];
   assert.ok(list.length >= 2000);
-  assertSame('reviewFormula', list, (f) => pure.reviewFormula(f));
-  assertSame('reviewFormula with defaults', list, (f) => pure.reviewFormula(f, { count: 2, faces: 6 }));
+  assertSame('reviewFormula', list, (f) => pure.reviewFormula(f), INTENDED_REVIEWS);
+  assertSame('reviewFormula with defaults', list, (f) => pure.reviewFormula(f, { count: 2, faces: 6 }), INTENDED_REVIEWS);
 });
 
 test('isNarrative and isName read every text the same', () => {

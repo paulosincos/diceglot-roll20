@@ -26,13 +26,14 @@ export interface ReviewOptions {
 }
 
 /**
- * A calculated count with `/` or a minus (a sign included): the Roll20 notation rounds it, or rolls no dice.
+ * A calculated count with `/`, a minus (a sign included) or a number that is not whole: the Roll20 notation rounds it to the nearest, or rolls no dice.
  * Safeguard S22 (docs/safeguards.md): a list of what is left, not a call for each level, so a chain of thousands of operators cannot overflow the stack.
  */
 function countChanges(node: FormulaNode): boolean {
   const todo: FormulaNode[] = [node];
   for (let next = todo.pop(); next !== undefined; next = todo.pop()) {
     if (next.type === 'sign') return true;
+    if (next.type === 'number' && !Number.isInteger(next.value)) return true;
     if (next.type === 'binary') {
       if (next.op === '/' || next.op === '-') return true;
       todo.push(next.right, next.left);

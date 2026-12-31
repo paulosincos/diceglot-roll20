@@ -8,7 +8,7 @@
   "tests/legacy-canary.test.ts": "0ba40cb447ab372535f5dea73049d9bf0b5c1e10d810d8aaf2ac42ff688b1858",
   "tests/legacy-corpus.test.ts": "718ecc63c7eabae458cfb3b5403d54c20482513155ba23be48544503c484cb68",
   "tests/legacy-fuzz.test.ts": "5e1aaf890af5bf71bdee213e060bf06558ae2f753c910aa4bf0796fa69ed4e3e",
-  "tests/legacy-pure.test.ts": "7eb5c8e9dc2e44fa9673c4ea1b2606f9c0d205de4bf11474d0496220b3b413e1",
+  "tests/legacy-pure.test.ts": "91a14ba523f8d17e62b1a2a7804489a1a9471eef7b53595685ecd2f70354004e",
   "tests/legacy-resources.test.ts": "0631e357f7a0b3cb08c4db6955d630ef8c7f9e4f6cbc3a76d1a5c6e3fee8ab31",
   "tests/legacy/api-0.1.1.md": "d2a4a6d02cf2c2db1839f751e3a27f8ff13f70f4a627d41a52c6d3c83eb76cd3",
   "tests/legacy/compare.ts": "6650261103c8a63ef55d65b27b3d371aadf4552d50b755d5e1ead7952c8a11ce",

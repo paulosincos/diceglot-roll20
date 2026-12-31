@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { reviewFormula } from './engine.ts';
+import { random, reviewFormula, roll } from './engine.ts';
 
 interface ParityFile {
   cases: { formula: string; roll20: 'same' | 'changed' | 'invalid' }[];
@@ -51,6 +51,14 @@ test('braces, a signed count, a % die and a rolled target are changed', () => {
   for (const formula of ['{4d6+3d8}k4', '{5d6!!}>8', '(-2)d6', '2d66%+1', 'dS', 'dS+2', '3d6=1d6', '3d6<=1d6', '2d6+1d6!', '(1d4+(1d6/2))d6']) {
     assert.deepEqual(reviewFormula(formula), { reason: 'changed' }, formula);
   }
+});
+
+test('a count with a number that is not whole is changed: one notation cuts it, and the other rounds it', () => {
+  for (const formula of ['(2.5)d6', '(1.5*3)d6', '(1+(0.5))d6', '(1d4*1.5)d6kh1', '2+(2.5)dF']) assert.deepEqual(reviewFormula(formula), { reason: 'changed' }, formula);
+  const count = (notation: string) => roll('(2.5)d6', { notation, random: random.seeded(1) }).draws.length;
+  assert.deepEqual([count('obsidiandiceroller'), count('roll20')], [2, 3]);
+  // A fraction outside the count, or a whole number with a decimal point, is the same in the two.
+  for (const formula of ['1d6*2.5', '2.5+2d6', '(2.0)d6']) assert.equal(reviewFormula(formula), null, formula);
 });
 
 test('formulas that read the same are left alone', () => {

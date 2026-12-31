@@ -20,7 +20,7 @@ reviewFormula('1d20}'); // → { reason: 'invalid', error: { code: 'unexpected',
 | --- | --- |
 | `null` | Nothing to do. The formula reads the same in Roll20, or it never worked in the Dice Roller notation, so there is nothing to move. |
 | `{ reason: 'invalid', error }` | The Roll20 notation cannot read it. `error` is a `DiceMessage` ([Errors](https://github.com/paulosincos/diceglot/blob/main/docs/guides/errors.md)), for you to show or log. |
-| `{ reason: 'changed' }` | Roll20 reads it, but it may roll something else: a modifier that works another way (`1d6dl1`, `4d6!`, `2d6>3`), or a count or faces left out that Roll20 does not fill in (`d6` with a default count). Look at it by hand. |
+| `{ reason: 'changed' }` | Roll20 reads it, but it may roll something else: a modifier that works another way (`1d6dl1`, `4d6!`, `2d6>3`), a calculated count with a fraction (`(2.5)d6` is two dice there, and three in Roll20), or a count or faces left out that Roll20 does not fill in (`d6` with a default count). Look at it by hand. |
 
 ```ts
 import { reviewFormula } from 'diceglot-roll20';
