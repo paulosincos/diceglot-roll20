@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Nothing changes in the code. The README and the page of the notation say that the package has no link with the owners of the games that `wild`, `bonus`, `penalty` and `hunger` are for.
+
 ## 2.0.5
 
 2026-12-30

@@ -69,4 +69,4 @@ npm run test:coverage                                    # with the floors
 
 The parser is written with the public contract of diceglot, which was inspired by [Dice Rolls](https://github.com/perezamadorluisenrique-gif/dice-rolls) by Siulved54. It is under the [MIT license](https://github.com/paulosincos/diceglot-roll20/blob/main/LICENSE).
 
-This is an independent project. It is not affiliated with, endorsed by or sponsored by Roll20, or by the owners of [Dice Roller](https://github.com/javalent/dice-roller), the Obsidian plugin whose formulas `reviewFormula` reads. These names are trademarks of their respective owners, and are used only to say which notations these are.
+This is an independent project. It is not affiliated with, endorsed by or sponsored by Roll20, or by the owners of [Dice Roller](https://github.com/javalent/dice-roller), the Obsidian plugin whose formulas `reviewFormula` reads, or by the owners of Savage Worlds, Call of Cthulhu or Vampire: The Masquerade. These names are trademarks of their respective owners, and are used only to say which notations these are, and which games a function is for.

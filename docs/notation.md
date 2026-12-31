@@ -4,7 +4,7 @@ This notation is compatible with the formulas that the Roll20 tabletop documents
 
 You do not need to program to read this page. The first part says what the formulas do, in plain words. The last parts, [Grammar](#grammar-for-developers) and [Parity with Roll20](#parity-with-roll20), are for developers. What the engine does for every notation (limits, highlight, average, breakdown) is on the [notations page of diceglot](https://github.com/paulosincos/diceglot/blob/main/docs/notations/index.md). The "Try it" links open its playground.
 
-This is an independent project, not affiliated with, endorsed by or sponsored by Roll20. Roll20 is a trademark of its owner, and the name is used here only to say which notation this is.
+This is an independent project, not affiliated with, endorsed by or sponsored by Roll20, or by the owners of Savage Worlds, Call of Cthulhu or Vampire: The Masquerade. These names are trademarks of their respective owners, and are used here only to say which notation this is, and which games a function is for.
 
 ## In short, for players
 
