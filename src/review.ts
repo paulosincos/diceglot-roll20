@@ -9,6 +9,7 @@ import { parse } from './parser.ts';
 /**
  * `null`: the formula reads the same (or never worked).
  *
+ * @deprecated It leaves in 3.0.0, with nothing in its place: comparing two notations is for the program that moves the formulas (decision DR11).
  * @category Notation helpers
  */
 export type Review = { reason: 'invalid'; error: DiceMessage } | { reason: 'changed' } | null;
@@ -16,6 +17,7 @@ export type Review = { reason: 'invalid'; error: DiceMessage } | { reason: 'chan
 /**
  * What `reviewFormula` takes.
  *
+ * @deprecated It leaves in 3.0.0, with nothing in its place: comparing two notations is for the program that moves the formulas (decision DR11).
  * @category Notation helpers
  */
 export interface ReviewOptions {
@@ -106,6 +108,7 @@ function changes(root: FormulaNode, formula: string): boolean {
  * Reviews one formula that the Dice Roller notation read. `invalid` when the Roll20 notation does not read it, `changed` when it
  * reads it but may roll something else.
  *
+ * @deprecated It leaves in 3.0.0, with nothing in its place: comparing two notations is for the program that moves the formulas (decision DR11).
  * @category Notation helpers
  */
 export function reviewFormula(formula: string, options: ReviewOptions = {}): Review {

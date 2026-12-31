@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
-import { random, reviewFormula, roll } from './engine.ts';
+import { createEngine, obsidiandiceroller, random, reviewFormula, roll20 } from './engine.ts';
 
 interface ParityFile {
   cases: { formula: string; roll20: 'same' | 'changed' | 'invalid' }[];
@@ -30,6 +30,7 @@ test('a formula the Dice Roller notation refuses is not reviewed: it never worke
   for (const { formula } of parity.errors) assert.equal(reviewFormula(formula), null, formula);
   // A repeated `!i` is the last one now, so it is read, and the Roll20 notation has no `!i`.
   assert.equal(reviewFormula('1d1!i!i')?.reason, 'invalid');
+  assert.equal(reviewFormula('[[2d6]]'), null);
 });
 
 test('the formulas that look the same and mean something else are changed', () => {
@@ -55,7 +56,8 @@ test('braces, a signed count, a % die and a rolled target are changed', () => {
 
 test('a count with a number that is not whole is changed: one notation cuts it, and the other rounds it', () => {
   for (const formula of ['(2.5)d6', '(1.5*3)d6', '(1+(0.5))d6', '(1d4*1.5)d6kh1', '2+(2.5)dF']) assert.deepEqual(reviewFormula(formula), { reason: 'changed' }, formula);
-  const count = (notation: string) => roll('(2.5)d6', { notation, random: random.seeded(1) }).draws.length;
+  const engine = createEngine({ notation: [roll20, obsidiandiceroller] });
+  const count = (notation: string) => engine.roll('(2.5)d6', { notation, random: random.seeded(1) }).draws.length;
   assert.deepEqual([count('obsidiandiceroller'), count('roll20')], [2, 3]);
   // A fraction outside the count, or a whole number with a decimal point, is the same in the two.
   for (const formula of ['1d6*2.5', '2.5+2d6', '(2.0)d6']) assert.equal(reviewFormula(formula), null, formula);
@@ -71,4 +73,13 @@ test('a formula the Roll20 notation does not read is invalid, with its error', (
   const got = reviewFormula('2^3');
   assert.equal(got?.reason, 'invalid');
   assert.ok(got && 'error' in got && got.error.text.includes('**'));
+});
+
+test('the review takes the defaults into account', () => {
+  assert.deepEqual(reviewFormula('d6', { defaults: { count: 2 } }), { reason: 'changed' });
+  assert.equal(reviewFormula('2d6', { defaults: { count: 2, faces: 20 } }), null);
+  assert.equal(reviewFormula('d6', { defaults: { faces: 20 } }), null);
+  assert.equal(reviewFormula('d6', { defaults: { count: 1 } }), null);
+  assert.deepEqual(reviewFormula('F', { defaults: { count: 3 } }), { reason: 'changed' });
+  assert.equal(reviewFormula('3d', { defaults: { faces: 20 } })?.reason, 'invalid');
 });

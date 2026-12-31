@@ -6,11 +6,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { DiceError } from './engine.ts';
-import { check, findLinks, isInlineRoll, reviewFormula, tryRoll } from './engine.ts';
-import type { DiceMessage, Outcome, RollOptions, TableSource } from './engine.ts';
+import { check, findLinks, isInlineRoll } from './engine.ts';
+import type { DiceMessage, Outcome, RollFunction, RollOptions, TableSource } from './engine.ts';
 import { parse } from './read.ts';
 import { BUILT_IN } from './engine.ts';
-import { faces, fns, resolver, rollFormula, script } from './helpers.ts';
+import { faces, resolver, rollFormula, script } from './helpers.ts';
 
 /** Every table gives the text `target` with its target, and the targets that were asked for are kept. */
 function tables(asked: string[] = []): NonNullable<RollOptions['table']> {
@@ -217,7 +217,8 @@ test('what is around an inline roll does not change its breakdown', () => {
 });
 
 test('the highlight a function sets inside an inline roll goes out with it', () => {
-  const functions = fns([['fumble', { args: { min: 1, max: 1 }, evaluate: ([arg]) => ({ items: arg.roll().items.map((item) => ({ ...item, highlight: 'min' as const })) }) }]]);
+  const fumble: RollFunction = { args: { min: 1, max: 1 }, evaluate: ([arg]) => ({ items: arg.roll().items.map((item) => ({ ...item, highlight: 'min' as const })) }) };
+  const functions = { add: { fumble } };
   assert.equal(rollFormula('[[fumble(1d20)]]+1', { random: script(faces(20, 20)), functions }).highlight, 'min');
 });
 
@@ -250,19 +251,4 @@ test('inline rolls too deep are an error, and a text with many brackets is read 
     assert.ok('ok' in result || 'error' in result);
     assert.ok(performance.now() - started < 5000, `${formula.slice(0, 20)}... took too long`);
   }
-});
-
-// The other notation
-
-test('the Dice Roller notation does not read an inline roll, and says the Roll20 one does', () => {
-  for (const formula of ['[[2d6]]', '[[2d6]]d5', '1d[[2d4]]', '[[5+3]]']) {
-    const result = tryRoll(formula, { notation: 'obsidiandiceroller', random: () => 0.5 });
-    assert.ok('error' in result, formula);
-    assert.equal(result.otherNotation, 'roll20', formula);
-    const checked = check(formula, { notation: 'obsidiandiceroller' });
-    assert.ok('error' in checked && checked.otherNotation === 'roll20', formula);
-  }
-  // Nothing of it was ever written in that notation, so there is nothing to review.
-  assert.equal(reviewFormula('[[2d6]]'), null);
-  assert.equal(reviewFormula('2d6+3'), null);
 });

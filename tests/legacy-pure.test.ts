@@ -1,7 +1,6 @@
 /**
  * The exports that do not roll, against their recorded answers:
- * `findLinks`, `isInlineRoll`, `reviewFormula`, `isNarrative`, `isName`,
- * `formatNumber` and `message`. A frozen file.
+ * `findLinks`, `isInlineRoll` and `reviewFormula`. A frozen file.
  */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -12,7 +11,7 @@ import { addRegistries, same } from './legacy/compare.ts';
 import { extensionFunctions, extensionModifiers } from './legacy/extensions.ts';
 import { mulberry32 } from './legacy/prng.ts';
 import { recordedPure } from './legacy/recorded.ts';
-import type { DiceMessage, MessageCode, RollRequest } from './legacy/types-0.1.1.ts';
+import type { RollRequest } from './legacy/types-0.1.1.ts';
 
 const { pure } = adapter;
 const FIXTURES = new URL('./fixtures/', import.meta.url);
@@ -116,35 +115,4 @@ test('reviewFormula reads every formula the same', () => {
   assert.ok(list.length >= 2000);
   assertSame('reviewFormula', list, (f) => pure.reviewFormula(f), INTENDED_REVIEWS);
   assertSame('reviewFormula with defaults', list, (f) => pure.reviewFormula(f, { count: 2, faces: 6 }), INTENDED_REVIEWS);
-});
-
-test('isNarrative and isName read every text the same', () => {
-  const inputs = [...texts(), ...generated()];
-  assertSame('isNarrative', inputs, (t) => pure.isNarrative(t));
-  assertSame('isName', inputs, (t) => pure.isName(t));
-  // isName has to say yes to some and no to others, or the comparison proves nothing.
-  assert.ok(inputs.some((t) => pure.isName(t)) && inputs.some((t) => !pure.isName(t)));
-});
-
-test('formatNumber writes every number the same', () => {
-  const numbers: number[] = [0, -0, 1, -1, 0.5, -0.5, 1 / 3, 2 / 3, 0.005, 0.015, 1.005, 1e21, 1e-7, 123456789.987, Number.MAX_SAFE_INTEGER, Number.MIN_VALUE, Infinity, -Infinity, NaN];
-  for (let i = -300; i <= 300; i++) numbers.push(i, i / 7, i / 100, i * 1.1);
-  assertSame('formatNumber', numbers, (n) => pure.formatNumber(n));
-});
-
-const CODES: MessageCode[] = ["empty","unmatchedClose","unexpected","endsEarly","missingClose","wholeDice","tooLarge","modifiersRegular","conditionsRegular","unknownModifier","stuntOne","missingBracket","facesShape","unknownCondition","conditionNumber","divZero","unknownName","selfRef","savedFormula","tooManyDice","tooManyNames","noFaces","faceTooLarge","missing","missingFaces","usePower","repeatedModifier","failureAlone","textLooksLikeDice","unknownFunction","functionArgs","tooDeep","tooLong","notFinite","notNumber","listHere","listSizes","tooManyResults","groupShape","noAverage","averageSymbols","argInteger","notParts","oneWildDie","needsDice","functionFailed","functionResult","modifierGroup","tableShape","noTables","tableNotLoaded","tableCell","averageTable","text","stuntPoints","criticalFailure"];
-
-test('message gives every code the same text', () => {
-  const inner: DiceMessage = pure.message('divZero');
-  const samples: Record<string, unknown>[] = [
-    {},
-    { char: '$', pos: 4, number: '99999999999', name: 'x', inside: '3,', condition: '>', max: 5, close: ')', text: 'a text', a: 2, b: 3, index: 1, min: 1, message: inner, target: 'Armas', points: 2 },
-    { name: 'y', message: 'a plain text', target: 'T', text: '', max: 0 },
-  ];
-  const inputs = CODES.flatMap((code) => samples.map((vars) => ({ code, vars })));
-  assertSame('message', inputs, ({ code, vars }) => pure.message(code, vars));
-  assert.ok(CODES.length >= 50);
-  assert.equal(new Set(CODES).size, CODES.length);
-  // textMessage and isMessage are not exports the facade needs, but the message of a text is one more code.
-  assert.equal(pure.message('text', { text: 'hi' }).text, 'hi');
 });

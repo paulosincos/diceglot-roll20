@@ -54,7 +54,7 @@ jobs:
       run:
         working-directory: diceglot-roll20
     steps:
-      # The packages it is tested with are folders beside this one, as in development.
+      # The engine is a folder beside this one, as in development.
       - uses: actions/checkout@v6
         with:
           path: diceglot-roll20
@@ -62,10 +62,6 @@ jobs:
         with:
           repository: paulosincos/diceglot
           path: diceglot
-      - uses: actions/checkout@v6
-        with:
-          repository: paulosincos/diceglot-narrative
-          path: diceglot-narrative
       - uses: actions/setup-node@v6
         with:
           # npm trusted publishing needs a recent npm.
@@ -75,8 +71,6 @@ jobs:
 
       - run: npm ci && npm run build
         working-directory: diceglot
-      - run: npm ci && npm run build
-        working-directory: diceglot-narrative
       - run: npm ci && npm run check && npm run lint && npm test
       # `prepack` builds `dist/` first.
       - run: npm publish --tag "${{ needs.plan.outputs.channel }}"

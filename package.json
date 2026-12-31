@@ -49,7 +49,6 @@
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.18.0",
     "diceglot": "file:../diceglot",
-    "diceglot-narrative": "file:../diceglot-narrative",
     "eslint": "^10.17.0",
     "typescript": "5.9.3",
     "typescript-eslint": "^8.76.0"

@@ -21,7 +21,7 @@ function cases(): Case[] {
   const names: Record<string, number | string> = { atq: '1d20+[[Num]]', forca: 3, alvo: 'forca+1d4' };
   const out: Case[] = [];
   for (const formula of ['1d6+[[Num]]', 'atq+forca', 'alvo+[[Formula]]', 'repeat(3, [[Outra]])', '[[Quebrada]]', '[[Ausente]]+1', 'x+1', '2d6', '3d6+']) {
-    for (const notation of ['roll20', 'diceroller'] as Notation[]) {
+    for (const notation of ['roll20'] as Notation[]) {
       for (const seed of SEEDS) {
         const resolve = (name: string): Resolved | undefined => {
           if (!Object.prototype.hasOwnProperty.call(names, name)) return undefined;

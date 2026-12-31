@@ -401,6 +401,12 @@ test('text: what comes after the formula does not change it', () => {
   assert.equal(rolled('1d6 -1 for luck', [[6, 4]]).comment, 'for luck');
 });
 
+test('text: it is the comment of the result, without the marks that start it', () => {
+  const comment = (formula: string) => rolled(formula, [[20, 12]]).comment;
+  for (const formula of ['1d20+5 Attack', '1d20+5: Attack', '1d20+5, Attack', '1d20+5 \\ Attack', '1d20+5 ;. Attack  ']) assert.equal(comment(formula), 'Attack', formula);
+  for (const formula of ['1d20+5', '1d20+5 : ']) assert.equal(comment(formula), null, formula);
+});
+
 // Averages
 
 test('average: each die is worth the middle of its faces', () => {

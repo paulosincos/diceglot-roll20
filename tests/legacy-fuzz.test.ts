@@ -1,26 +1,29 @@
 /**
- * The fuzz (A6): 3000 formulas from a fixed seed, one grammar for each
- * notation, rolled with the random numbers of their recorded answers. A frozen
- * file.
+ * The fuzz (A6): the formulas of the Roll20 notation among 3000 from a fixed
+ * seed, rolled with the random numbers of their recorded answers. A frozen file.
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { adapter } from './legacy/adapter.ts';
-import { describe } from './legacy/compare.ts';
-import { FUZZ_NOTATIONS, generateAll, measure, runFuzz, TOKENS } from './legacy/generate.ts';
+import { ofRoll20 } from './legacy/cases.ts';
+import { compareCases, describe } from './legacy/compare.ts';
+import { fuzzCase, generateAll, measure, TOKENS } from './legacy/generate.ts';
 
 /** The seed of the generator in the tests, fixed so a run is the same every time. */
 const SEED = 20260101;
+/** A third of them is of this notation. */
 const COUNT = 3000;
 
-const list = generateAll(COUNT, SEED);
+/** Each formula with its place in the list of all, which is in the id of its recorded answer. */
+const list = generateAll(COUNT, SEED).map((made, i) => ({ made, id: `${made.notation}:${i}` })).filter(({ made }) => made.notation === 'roll20');
 
-test('the fuzz makes at least 60 % of valid formulas in each notation, and every token shows up valid at least 20 times', () => {
-  assert.equal(list.length, COUNT);
-  const result = measure(list);
+test('the fuzz makes at least 60 % of valid formulas, and every token shows up valid at least 20 times', () => {
+  assert.equal(list.length, COUNT / 3);
+  const result = measure(list.map(({ made }) => made));
   const rows: string[] = [];
-  for (const notation of FUZZ_NOTATIONS) {
+  {
+    const notation = 'roll20';
     const row = result.byNotation[notation];
     const share = (100 * row.valid) / row.clean;
     rows.push(`${notation}: ${row.total} formulas, ${row.clean} not corrupted, ${row.valid} valid (${share.toFixed(1)} %)`);
@@ -33,7 +36,9 @@ test('the fuzz makes at least 60 % of valid formulas in each notation, and every
 });
 
 test('the fuzz formulas roll as they were recorded', async () => {
-  const report = await runFuzz(adapter, list);
+  const cases = ofRoll20(list.map(({ id, made }) => fuzzCase(id, made)));
+  assert.ok(cases.length >= 900, `only ${cases.length} cases`);
+  const report = await compareCases(cases, { adapter, fuzz: true });
   assert.equal(describe(report), '');
   console.log(`fuzz: ${report.cases} formulas, ${report.runs} runs, entries: ${JSON.stringify(report.coverage)}`);
 });

@@ -32,7 +32,7 @@ test('one chain of 4990 terms rolls alone, in a group, in repeat and in a table 
 });
 
 test('a formula of 1 000 000 characters is refused at once, before it is read (Safeguards S5, S21)', () => {
-  const engine = createEngine({ notation: 'auto' });
+  const engine = createEngine({ notation: roll20 });
   const started = performance.now();
   for (const text of ['g'.repeat(1_000_000), '1+'.repeat(500_000), ' '.repeat(1_000_000)]) {
     const result = engine.tryRoll(text);

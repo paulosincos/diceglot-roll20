@@ -1,18 +1,19 @@
 /**
- * The corpus of formulas: every formula of every fixture, in each of the three
- * notations, with and without the average, with three seeds, rolled with the
- * random numbers of its recorded answers. A frozen file.
+ * The corpus of formulas: every formula of every fixture, with and without the
+ * average, with three seeds, rolled with the random numbers of its recorded
+ * answers. A frozen file.
  */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { adapter } from './legacy/adapter.ts';
+import { ofRoll20 } from './legacy/cases.ts';
 import { assertClean, compareCases } from './legacy/compare.ts';
 import type { Case } from './legacy/compare.ts';
 import { mulberry32, SEEDS } from './legacy/prng.ts';
 import { recorder } from './legacy/recorder.ts';
-import type { Notation, Resolved } from './legacy/types-0.1.1.ts';
+import type { Resolved } from './legacy/types-0.1.1.ts';
 
 const FIXTURES = new URL('./fixtures/', import.meta.url);
 
@@ -39,12 +40,12 @@ function readFixtures(): { formulas: string[]; names: Record<string, number | st
 }
 
 const { formulas, names } = readFixtures();
-const NOTATIONS: Notation[] = ['roll20', 'diceroller', 'narrative'];
 
 function corpus(): Case[] {
   const cases: Case[] = [];
   for (const formula of formulas) {
-    for (const notation of NOTATIONS) {
+    {
+      const notation = 'roll20' as const;
       const resolve = (name: string): Resolved | undefined => {
         if (!Object.prototype.hasOwnProperty.call(names, name)) return undefined;
         const found = names[name];
@@ -58,7 +59,6 @@ function corpus(): Case[] {
             formula,
             notation,
             average,
-            defaults: notation === 'diceroller' ? { count: 2, faces: 6 } : undefined,
             random: { factory: () => mulberry32(seed) },
             resolve,
             table: recorder,
@@ -67,7 +67,7 @@ function corpus(): Case[] {
       }
     }
   }
-  return cases;
+  return ofRoll20(cases);
 }
 
 test('the corpus has the formulas of the fixtures', () => {
@@ -77,8 +77,7 @@ test('the corpus has the formulas of the fixtures', () => {
 
 test('every formula of the fixtures rolls as it was recorded', async () => {
   const cases = corpus();
-  assert.equal(cases.length, formulas.length * NOTATIONS.length * 2 * SEEDS.length);
-  assert.ok(cases.length >= 2000 * 18);
+  assert.ok(cases.length >= 2000 * 2 * SEEDS.length, `only ${cases.length} cases`);
   const report = await compareCases(cases, { adapter });
   assertClean(report);
   // Every case was checked once and rolled once for each variant.
