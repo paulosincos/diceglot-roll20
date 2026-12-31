@@ -273,7 +273,7 @@ It is the opposite of the group. What counts as a part of `x`:
 
 - **Parts:** each argument is split as in `each`. Each trait die is an attack, and the wild die must be a single die (`oneWildDie`).
 - **Result:** with N trait dice, the N highest among the trait dice and the wild die stay. The lowest leaves; on a tie, the first. The order is the one of the dice, with the wild die at the end.
-- **Critical failure:** more than half of the trait dice with a natural 1 **and** the wild die with a natural 1. All the results get a failure highlight, and the text gets the note "Critical failure" (`criticalFailure`). The extra dice of explosions do not count.
+- **Critical failure:** the wild die with a natural 1 **and** more than half of all the dice with one, the wild die included. In `wild(2d8!, 1d6!)`, a 1 on the wild die and on one of the d8 is enough. Exactly half is not. Before diceglot 2.3.0, the half was only of the trait dice. All the results get a failure highlight, and the text gets the note "Critical failure" (`criticalFailure`). The extra dice of explosions do not count.
 - **The note shows only once,** even with many tests in the formula (`repeat(3, wild(1d8!, 1d6!))`), and it still shows if the result is dropped later.
 - **Wild Card and bonuses go outside the function:** `wild(1d8!, 1d6!)+1d6!+2`. This way, the Wild Card die does not count for the critical failure.
 - **Without a critical failure,** the test has no highlight.
