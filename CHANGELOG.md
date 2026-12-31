@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Nothing changes in the code. The page of the notation has `hunger(4d10, 2d10)`, a test of Vampire, fifth edition. It needs diceglot 2.3.0 or later.
+- The page of the notation has the critical failure of `wild` as diceglot 2.3.0 counts it, with the wild die among the dice. Nothing changes in this package for it.
+- The page of the notation has `hunger(4d10, 2d10)`, a test of Vampire, fifth edition. It needs diceglot 2.3.0 or later.
 
 ## 2.0.4
 

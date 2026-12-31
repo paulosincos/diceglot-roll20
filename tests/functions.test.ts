@@ -501,18 +501,20 @@ test('wild is never a critical failure with an average, and has no highlight', (
   });
 });
 
-test('the critical failure counts natural ones of the trait dice, and more than half of them', () => {
+test('the critical failure counts natural ones of all the dice, the wild die included, and more than half of them', () => {
   // The 1 after an explosion is no natural 1.
   assert.equal(rollFormula('wild(1d8!, 1d6!)', { random: script(faces(8, 8, 1), faces(6, 1)) }).highlight, null);
   // The same with `!!`, where a single die adds the explosions, and with `!p`, where the extra is worth 0.
   assert.equal(rollFormula('wild(1d8!!, 1d6!)', { random: script(faces(8, 8, 1), faces(6, 1)) }).highlight, null);
   assert.equal(rollFormula('wild(1d8!!, 1d6!!)', { random: script(faces(8, 1), faces(6, 1)) }).highlight, 'min');
   assert.equal(rollFormula('wild(1d8!p, 1d6!)', { random: script(faces(8, 8, 1), faces(6, 1)) }).highlight, null);
-  // One 1 among two trait dice is not more than half; two among three is.
-  assert.equal(rollFormula('wild(2d8!, 1d6!)', { random: script(faces(8, 1, 4), faces(6, 1)) }).highlight, null);
+  // The wild die is one of the dice (DR8): with one 1 on the trait dice, two of three dice show it, and then two of four, which is not more than half.
+  assert.equal(rollFormula('wild(2d8!, 1d6!)', { random: script(faces(8, 1, 4), faces(6, 1)) }).highlight, 'min');
+  assert.equal(rollFormula('wild(3d8!, 1d6!)', { random: script(faces(8, 1, 4, 5), faces(6, 1)) }).highlight, null);
   assert.equal(rollFormula('wild(3d8!, 1d6!)', { random: script(faces(8, 1, 1, 4), faces(6, 1)) }).highlight, 'min');
   // The wild die needs a 1 too.
   assert.equal(rollFormula('wild(1d8!, 1d6!)', { random: script(faces(8, 1), faces(6, 2)) }).highlight, null);
+  assert.equal(rollFormula('wild(2d8!, 1d6!)', { random: script(faces(8, 1, 1), faces(6, 4)) }).highlight, null);
 });
 
 test('the critical failure note shows once, even in several tests', () => {
