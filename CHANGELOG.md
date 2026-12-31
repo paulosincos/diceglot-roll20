@@ -2,9 +2,13 @@
 
 ## Unreleased
 
+## 2.1.0
+
+2026-12-31
+
 - **Deprecated:** `reviewFormula`, `Review` and `ReviewOptions`. They work as before, and leave in 3.0.0. A program that needs them after that can copy [the file](https://github.com/paulosincos/diceglot-roll20/blob/main/src/review.ts) (decision DR11).
 - Only for who works on the package: the tests are only of this notation. The ones of the engine and of the other notations are in their own packages, and diceglot-narrative is not needed beside this one anymore (decision DR10).
-- Nothing changes in the code. The README and the page of the notation say that the package has no link with the owners of the games that `wild`, `bonus`, `penalty` and `hunger` are for.
+- The README and the page of the notation say that the package has no link with the owners of the games that `wild`, `bonus`, `penalty` and `hunger` are for.
 
 ## 2.0.5
 
