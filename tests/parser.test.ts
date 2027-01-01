@@ -489,3 +489,13 @@ test('a target that is a table or a label is a condition with no number', () => 
     assert.equal(!result.ok && result.error.code, 'conditionNumber', formula);
   }
 });
+
+test('a piece of a roll in the free text gives a note, and the roll goes on', () => {
+  const notes = (formula: string): unknown[] => {
+    const result = tryRoll(formula, { notation: 'roll20' });
+    return result.ok ? result.notes.map(({ code, vars }) => [code, vars]) : [result.error.code];
+  };
+  assert.deepEqual(notes('1d20+5 x2'), [['notRolled', { text: 'x2', pos: 8 }]]);
+  assert.deepEqual(notes('1d8, slashing + 2d6'), [['notRolled', { text: '+ 2d6', pos: 15 }]]);
+  for (const formula of ['1d20+5', '1d20+5 to hit', '1d8 for 3 goblins', '1d20\\ slashing + 2d6']) assert.deepEqual(notes(formula), [], formula);
+});

@@ -6,6 +6,9 @@
 - A modifier that is only for dice, as in `{2d6}r1` and `{2d6}!!`, has the error `modifierGroup` after a group. Before, the error said that it did not exist.
 - The documentation says what `isInlineRoll` takes, when a die can have no faces, and what `!p` does with a reroll. A new page has the [compromises](docs/compromises.md).
 - Only for who works on the package: the net compares the code and the values of an error, and not its text (decision DR13), and has three differences of diceglot 2.6.0 (decision DR12).
+- A comment with a piece of a roll in it, as in `1d8 slashing + 2d6`, has a note in `outcome.notes`, because the piece was not rolled.
+- It needs diceglot 2.6.0 or later.
+- For who works on the package: a new setup, the same in the five packages of notations, and a CI that tries the packed file and two versions of the engine.
 
 ## 2.1.0
 

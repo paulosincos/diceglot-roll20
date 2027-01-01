@@ -1,5 +1,5 @@
-import { DiceError, MAX_NUMBER, TextReader, hasDiceOrCall, isDigit, isNameStart, isSpace, isWord, message, readContext } from 'diceglot';
-import type { FormulaArg, Operator, Faces, FormulaNode, Notation, NotationRules, ReadContext, ReadOptions, Reading, StepInput, Target } from 'diceglot';
+import { DiceError, MAX_NUMBER, TextReader, hasDiceOrCall, isDigit, isNameStart, isSpace, isWord, message, notesOfComment, readContext } from 'diceglot';
+import type { FormulaArg, Operator, Faces, FormulaNode, Notation, NotationRules, NotedReading, ReadContext, ReadOptions, StepInput, Target } from 'diceglot';
 import { bracketMatches, linkEnd } from './links.ts';
 import { COMPARISONS, OPS, ROLL20_MODIFIERS, isExternal, lookupOf } from './modifiers.ts';
 import type { WrittenComparison, DiceParts, Modifier, ModifierClass } from './modifiers.ts';
@@ -167,7 +167,7 @@ class Parser {
     this.context = context;
   }
 
-  run(): Required<Reading> {
+  run(): Required<Pick<NotedReading, 'tree' | 'end' | 'notes'>> {
     const s = this.r.text;
     // Safeguard S5 (docs/safeguards.md): the length is checked first. Safeguard S21: so it is in every notation.
     const { limits } = this.context;
@@ -177,7 +177,8 @@ class Parser {
     const node = this.expr();
     const end = this.r.position;
     this.freeText(end);
-    return { tree: node, end };
+    // A piece of a roll farther on in the text does not stop the roll, and the person is told.
+    return { tree: node, end, notes: notesOfComment(s, end) };
   }
 
   // Free text
@@ -682,7 +683,7 @@ class Parser {
  * Reads a formula into a tree. `end` is where the formula stops and the free
  * text begins (`formula.length` when there is none). Throws a `DiceError`.
  */
-export function parse(formula: string, context: ReadContext): Required<Reading> {
+export function parse(formula: string, context: ReadContext): Required<Pick<NotedReading, 'tree' | 'end' | 'notes'>> {
   return new Parser(formula, context).run();
 }
 

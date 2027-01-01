@@ -17,7 +17,7 @@ This is an independent project, not affiliated with, endorsed by or sponsored by
 | `6d10>=8` | counts how many dice show 8 or more (successes) | [Try it](https://paulosincos.github.io/diceglot/#v=1&f=NmQxMD49OA&n=roll20) |
 | `4dF` | four Fate dice, each -1, 0 or +1 | [Try it](https://paulosincos.github.io/diceglot/#v=1&f=NGRG&n=roll20) |
 | `{3d6, 2d8}kh1` | rolls both and keeps the group with the higher total | [Try it](https://paulosincos.github.io/diceglot/#v=1&f=ezNkNiwgMmQ4fWtoMQ&n=roll20) |
-| `1d20+5 to hit` | the text after the formula is a comment | [Try it](https://paulosincos.github.io/diceglot/#v=1&f=MWQyMCs1IHRvIGhpdA&n=roll20) |
+| `1d20+5 to hit` | the text after the formula is a comment; one with a piece of a roll in it, such as `1d8 slashing + 2d6`, gives a note | [Try it](https://paulosincos.github.io/diceglot/#v=1&f=MWQyMCs1IHRvIGhpdA&n=roll20) |
 
 The rest of the page explains each part in detail.
 
