@@ -10,7 +10,7 @@ This is an independent project, not affiliated with, endorsed by or sponsored by
 npm install diceglot diceglot-roll20
 ```
 
-It needs version 2 of diceglot, from 2.0.0 on.
+It needs version 2 of diceglot, from 2.6.0 on.
 
 ## Use
 
@@ -40,7 +40,7 @@ engine.check('2d6', { notation: 'obsidiandiceroller' }).ok; // → true
 
 ## Versions
 
-The package follows [semantic versioning](https://semver.org), at its own pace: its version says nothing about the one of the engine. The `peerDependencies` say which versions of `diceglot` it works with, now any 2.x from 2.0.0 on.
+The package follows [semantic versioning](https://semver.org), at its own pace: its version says nothing about the one of the engine. The `peerDependencies` say which versions of `diceglot` it works with, now any 2.x from 2.6.0 on.
 
 - **Major:** an export leaves or changes, a formula that was read is refused or means something else, the same random numbers give another result, or the package needs a new major version of `diceglot`.
 - **Minor:** a new export, a new formula that is read, or a newer 2.x of `diceglot` is needed.
@@ -64,7 +64,8 @@ npm run check   # types
 npm run lint
 npm test
 npm run build
-npm run test:coverage                                    # with the floors
+npm run test:coverage   # with the floors
+npm run test:package    # the packed file, as a program gets it
 ```
 
 ## Credits and license

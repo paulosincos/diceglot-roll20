@@ -470,5 +470,43 @@
     },
     "reason": "A modifier that exists only for dice says so after a group (decision DR14).",
     "changelog": "The error of a modifier that is only for dice, after a group, says so."
+  },
+  {
+    "id": "note-of-a-comment",
+    "phase": 3,
+    "match": {
+      "slice": "corpus",
+      "formulaRegex": "^1d20\\+5 x2$"
+    },
+    "expect": {
+      "roll.notes": {
+        "legacy": [],
+        "current": "*"
+      }
+    },
+    "matches": {
+      "corpus": {
+        "min": 6,
+        "max": 6
+      }
+    },
+    "reason": "The roll is the same, and has a note: a piece of the free text looks like a roll, and was not rolled (decision DR15). The code of the note is in `tests/parser.test.ts`.",
+    "changelog": "A comment with a piece of a roll in it has a note."
+  },
+  {
+    "id": "note-of-a-comment-in-the-fuzz",
+    "phase": 3,
+    "match": {
+      "slice": "fuzz",
+      "formulaRegex": "^2d8<1sd\\+5 4sa\\+3d8$"
+    },
+    "expect": {
+      "roll.notes": {
+        "legacy": [],
+        "current": "*"
+      }
+    },
+    "reason": "The roll is the same, and has a note: a piece of the free text looks like a roll, and was not rolled (decision DR15). The code of the note is in `tests/parser.test.ts`.",
+    "changelog": "A comment with a piece of a roll in it has a note."
   }
 ]

@@ -24,7 +24,7 @@ function tables(asked: string[] = []): NonNullable<RollOptions['table']> {
 const fields = resolver({ dex: 3 });
 
 /** The number a formula gives. */
-function total(formula: string, random: () => number, extra: Partial<RollOptions> = {}): number {
+function total(formula: string, random: RollOptions['random'], extra: Partial<RollOptions> = {}): number {
   const { value } = rollFormula(formula, { random, resolve: fields, ...extra });
   assert.equal(value.kind, 'number', formula);
   return value.kind === 'number' ? value.value : NaN;
@@ -85,7 +85,7 @@ test('an inline roll is a value, the quantity and the faces of dice, and a targe
   const quantity = node('[[2d6]]d5') as { type: string; count: { type: string }; faces: unknown };
   assert.equal(quantity.type, 'dice');
   assert.equal(quantity.count.type, 'inline');
-  const sides = node('1d[[2d4]]') as { faces: { kind: string; expr: { type: string } } };
+  const sides = node('1d[[2d4]]') as { faces: { type: string; expr: { type: string } } };
   assert.equal(sides.faces.type, 'expr');
   assert.equal(sides.faces.expr.type, 'inline');
   const target = node('3d6>[[1+3]]') as { steps: { type: string; successes: { value: { type: string } }[] }[] };

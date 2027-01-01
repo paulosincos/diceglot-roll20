@@ -29,21 +29,25 @@
     "./package.json": "./package.json"
   },
   "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
   "files": [
     "dist",
     "src",
     "docs"
   ],
   "scripts": {
-    "check": "tsc --noEmit",
+    "check": "tsc --noEmit && tsc --noEmit -p tests",
     "lint": "eslint .",
     "build": "node scripts/build.mjs",
     "test": "node --test \"tests/*.test.ts\"",
     "test:coverage": "node scripts/coverage.mjs",
+    "test:package": "node scripts/try-package.mjs",
     "prepack": "npm run build"
   },
   "peerDependencies": {
-    "diceglot": "^2.0.0"
+    "diceglot": "^2.6.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

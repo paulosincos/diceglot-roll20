@@ -11,8 +11,6 @@ on:
 
 permissions:
   contents: read
-  # Trusted publishing signs in with it.
-  id-token: write
 
 # One publication at a time, and none is stopped in the middle.
 concurrency: publish
@@ -46,31 +44,45 @@ jobs:
           fi
           echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
 
-  publish:
+  # Tests and packs, with the newest engine on npm that the package works with. The code of the development dependencies runs here,
+  # where there is nothing to publish with.
+  pack:
     needs: plan
     if: needs.plan.outputs.channel != ''
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: diceglot-roll20
     steps:
-      # The engine is a folder beside this one, as in development.
       - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
-          path: diceglot-roll20
-      - uses: actions/checkout@v6
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm install --no-save "diceglot@$(jq -r .peerDependencies.diceglot package.json)"
+      - run: npm run check && npm run lint && npm test
+      # `prepack` builds `dist/` first.
+      - run: npm pack
+      - uses: actions/upload-artifact@v7
         with:
-          repository: paulosincos/diceglot
-          path: diceglot
+          name: package
+          path: '*.tgz'
+          if-no-files-found: error
+
+  # Only this job can publish. It installs nothing and runs no code of a package.
+  publish:
+    needs: [plan, pack]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Trusted publishing signs in with it.
+      id-token: write
+    steps:
       - uses: actions/setup-node@v6
         with:
           # npm trusted publishing needs a recent npm.
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
-
-      - run: npm ci && npm run build
-        working-directory: diceglot
-      - run: npm ci && npm run check && npm run lint && npm test
-      # `prepack` builds `dist/` first.
-      - run: npm publish --tag "${{ needs.plan.outputs.channel }}"
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      - run: npm publish ./*.tgz --ignore-scripts --tag "${{ needs.plan.outputs.channel }}"

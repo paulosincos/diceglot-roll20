@@ -13,14 +13,23 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+defaults:
+  run:
+    shell: bash
+    working-directory: diceglot-roll20
+
 jobs:
+  # With the engine as it is now, in a folder beside this one, as in development.
   check:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        node: ['22.18', '24']
+        include:
+          - { os: ubuntu-latest, node: '22.18' }
+          - { os: ubuntu-latest, node: '24' }
+          - { os: windows-latest, node: '24' }
     steps:
-      # The engine is a folder beside this one, as in development.
       - uses: actions/checkout@v6
         with:
           path: diceglot-roll20
@@ -36,6 +45,40 @@ jobs:
       - run: npm ci && npm run build
         working-directory: diceglot
       - run: npm ci
-        working-directory: diceglot-roll20
       - run: npm run check && npm run lint && npm run build && npm run test:coverage
-        working-directory: diceglot-roll20
+      - run: npm run test:package
+
+  # With the lowest and the newest engine on npm that the package says it works with.
+  engines:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [lowest, newest]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: diceglot-roll20
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Choose the engine
+        id: engine
+        run: |
+          RANGE=$(jq -r .peerDependencies.diceglot package.json)
+          VERSIONS=$(npm view "diceglot@$RANGE" version --json 2>/dev/null | jq -r 'if type == "array" then .[] elif type == "string" then . else empty end' || true)
+          if [ -z "$VERSIONS" ]; then
+            echo "::warning::npm has no diceglot $RANGE yet, so this job tests nothing."
+          elif [ "${{ matrix.engine }}" = lowest ]; then
+            echo "version=$(echo "$VERSIONS" | head -n 1)" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=$(echo "$VERSIONS" | tail -n 1)" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.engine.outputs.version != ''
+        env:
+          VERSION: ${{ steps.engine.outputs.version }}
+        run: |
+          npm ci
+          npm install --no-save "diceglot@$VERSION"
+          npm test
+          node scripts/try-package.mjs "$VERSION"
