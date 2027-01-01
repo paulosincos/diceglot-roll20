@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 
 import type { DiceNode, FormulaNode } from './engine.ts';
-import { DiceError } from './engine.ts';
+import { DiceError, findLinks, tryRoll } from './engine.ts';
 import { BUILT_IN } from './engine.ts';
 import { roll20 } from '../src/parser.ts';
 import { parse } from './read.ts';
@@ -317,8 +317,8 @@ test('a group has its arguments and its modifiers', () => {
     [[15, 17]],
   );
   assert.deepEqual([node.start, node.end], [0, 17]);
-  assert.equal(failure('{2d6}!'), message('unexpected', { char: '!', pos: 6 }));
-  assert.equal(failure('{2d6}s'), message('unknownModifier', { name: 's', pos: 6 }));
+  assert.equal(failure('{2d6}!'), message('modifierGroup', { name: '!' }));
+  assert.equal(failure('{2d6}s'), message('modifierGroup', { name: 's' }));
 });
 
 test('the end of the formula, with free text after it', () => {
@@ -467,4 +467,25 @@ test('a number of 1,000,000,000 is read, and one more is too large', () => {
   assert.equal(failure('3d6>1000000001'), message('tooLarge', { number: '1000000001' }));
   assert.equal(failure('3d6kh1000000001'), message('tooLarge', { number: '1000000001' }));
   assert.equal(failure('1000000001d1'), message('tooLarge', { number: '1000000001' }));
+});
+
+test('a modifier that is only for dice says so after a group', () => {
+  const error = (formula: string): unknown => {
+    const result = tryRoll(formula, { notation: 'roll20' });
+    return result.ok ? null : [result.error.code, ...Object.values(result.error.vars as object)];
+  };
+  for (const [formula, name] of [['{2d6}r1', 'r'], ['{1d20+5}cs20', 'cs'], ['{2d6}!!', '!!'], ['{2d6}!p', '!p'], ['{2d6}!', '!'], ['{2d6}kh1ro<2', 'ro']]) assert.deepEqual(error(formula), ['modifierGroup', name], formula);
+  assert.deepEqual(error('{2d6}rage'), ['unknownModifier', 'rage', 6]);
+  for (const formula of ['{2d6}kh1', '{2d6}>5', '{2d6}>5f1']) assert.equal(error(formula), null, formula);
+});
+
+test('two brackets that are not closed by two together are not a link', () => {
+  assert.deepEqual(findLinks('[[1d6] + 2]'), []);
+});
+
+test('a target that is a table or a label is a condition with no number', () => {
+  for (const formula of ['3d6>[[T]]', '3d6>[fire]']) {
+    const result = tryRoll(formula, { notation: 'roll20' });
+    assert.equal(!result.ok && result.error.code, 'conditionNumber', formula);
+  }
 });

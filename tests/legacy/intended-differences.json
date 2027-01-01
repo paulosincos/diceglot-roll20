@@ -313,5 +313,162 @@
     },
     "reason": "A long chain of operators is rolled with a loop, so eight saved formulas of 400 terms each, which overflowed the stack of JavaScript in 0.1.1 (it depends on the stack, so the legacy side accepts any result), now roll.",
     "changelog": "Fixes: a long chain of operators inside saved formulas no longer overflows the stack."
+  },
+  {
+    "id": "bad-random-check",
+    "phase": 3,
+    "match": {
+      "slice": "sources",
+      "source": "not-a-source",
+      "api": "check"
+    },
+    "expect": {
+      "check": {
+        "legacy": "*",
+        "current": {
+          "exception": {
+            "name": "TypeError"
+          }
+        }
+      }
+    },
+    "matches": {
+      "sources": {
+        "min": 74,
+        "max": 74
+      }
+    },
+    "reason": "From diceglot 2.6.0 on, `check` looks at the whole configuration, as a roll does, and a random that is not a source throws there too (decision DR12).",
+    "changelog": "With diceglot 2.6.0, `check` throws for a configuration that a roll refuses."
+  },
+  {
+    "id": "no-suggestion-for-a-comment",
+    "phase": 3,
+    "match": {
+      "slice": "corpus",
+      "formulaRegex": "^1d20\\+5 10$"
+    },
+    "expect": {
+      "roll": {
+        "legacy": {
+          "error": {
+            "code": "textLooksLikeDice",
+            "vars": {
+              "text": "10",
+              "pos": 8
+            }
+          }
+        },
+        "current": {
+          "error": {
+            "code": "textLooksLikeDice",
+            "vars": {
+              "text": "10",
+              "pos": 8
+            }
+          }
+        }
+      },
+      "check": {
+        "legacy": {
+          "error": {
+            "code": "textLooksLikeDice",
+            "vars": {
+              "text": "10",
+              "pos": 8
+            }
+          }
+        },
+        "current": {
+          "error": {
+            "code": "textLooksLikeDice",
+            "vars": {
+              "text": "10",
+              "pos": 8
+            }
+          }
+        }
+      }
+    },
+    "matches": {
+      "corpus": {
+        "min": 6,
+        "max": 6
+      }
+    },
+    "reason": "The error is the same, and the Dice Roller notation is not suggested anymore: it reads the formula only because the 10 is a comment there (decision DR12).",
+    "changelog": "With diceglot 2.6.0, a notation that reads dice as a comment is not suggested."
+  },
+  {
+    "id": "names-too-deep",
+    "phase": 3,
+    "match": {
+      "slice": "saved",
+      "formulaRegex": "^c1$"
+    },
+    "expect": {
+      "roll.error": {
+        "legacy": "*",
+        "current": "*"
+      }
+    },
+    "matches": {
+      "saved": {
+        "min": 12,
+        "max": 12
+      }
+    },
+    "reason": "The eleventh name, one inside the other, is `namesTooDeep`, and was `selfRef`. Only the error is free: the chains of 9 and 10 names have the same formula, and their values are compared. The code is in the test \"names can go ten levels deep, and the eleventh is too deep\" (decision DR12).",
+    "changelog": "With diceglot 2.6.0, names too deep have an error of their own, `namesTooDeep`."
+  },
+  {
+    "id": "modifier-only-for-dice",
+    "phase": 3,
+    "match": {
+      "slice": "fuzz",
+      "formulaRegex": "^4d12sd\\*\\{1d8r6\\+\\(6d6-1d%m2<5\\)\\}dh24d20!!>=4$"
+    },
+    "expect": {
+      "roll": {
+        "legacy": {
+          "error": {
+            "code": "unexpected",
+            "vars": {
+              "char": "!",
+              "pos": 36
+            }
+          }
+        },
+        "current": {
+          "error": {
+            "code": "modifierGroup",
+            "vars": {
+              "name": "!!"
+            }
+          }
+        }
+      },
+      "check": {
+        "legacy": {
+          "error": {
+            "code": "unexpected",
+            "vars": {
+              "char": "!",
+              "pos": 36
+            }
+          }
+        },
+        "current": {
+          "error": {
+            "code": "modifierGroup",
+            "vars": {
+              "name": "!!"
+            }
+          }
+        }
+      }
+    },
+    "reason": "A modifier that exists only for dice says so after a group (decision DR14).",
+    "changelog": "The error of a modifier that is only for dice, after a group, says so."
   }
 ]

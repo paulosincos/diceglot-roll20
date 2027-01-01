@@ -127,8 +127,8 @@ test('an inline roll is worth its total, with its dice drawn in the order they a
 
 test('a target is an inline roll rolled once for the dice', () => {
   assert.equal(total('3d6>[[1+3]]', script(faces(6, 2, 5, 6))), 2);
-  // The target is rolled before the dice, as `5d6>(1d6)` is.
-  assert.equal(total('3d6>[[1d4]]', script(faces(4, 3), faces(6, 2, 5, 6))), 2);
+  // The dice are rolled first, and then the target, as `5d6>(1d6)` is. In the other order, all of them would be a success.
+  assert.equal(total('3d6>[[1d4]]', script(faces(6, 1, 5, 6), faces(4, 3))), 2);
   assert.equal(total('3d6!>[[1+4]]', script(faces(6, 2, 6, 1, 3))), 12);
 });
 
@@ -251,4 +251,20 @@ test('inline rolls too deep are an error, and a text with many brackets is read 
     assert.ok('ok' in result || 'error' in result);
     assert.ok(performance.now() - started < 5000, `${formula.slice(0, 20)}... took too long`);
   }
+});
+
+test('a calculation of numbers is a roll where no table can be: the count, the faces and a target', () => {
+  assert.equal(total('[[5]]d6', script(faces(6, 1, 2, 3, 4, 5))), 15);
+  assert.equal(total('[[10/5]]d6', script(faces(6, 1, 2))), 3);
+  assert.equal(total('[[3-1]]dF', script(faces(3, 3, 3))), 2);
+  assert.equal(total('1d[[6]]', script(faces(6, 4))), 4);
+  assert.equal(total('2d[[8-2]]', script(faces(6, 4, 5))), 9);
+  assert.equal(total('[[2]]d[[6]]', script(faces(6, 4, 5))), 9);
+  assert.equal(total('3d6>[[5]]', script(faces(6, 2, 5, 6))), 2);
+  assert.equal(total('3d6>=[[7-2]]', script(faces(6, 2, 5, 6))), 2);
+  // In any other place, they are still a table.
+  for (const formula of ['[[5]]', '[[10/2]]+1d6', '1d6+[[2026-12-16]]', '[[5]] + 1d6']) assert.equal(failure(formula).code, 'noTables', formula);
+  // A name is never a number.
+  for (const formula of ['[[T]]d6', '1d[[T]]', '[[5|1]]d6']) assert.notEqual(failure(formula).code, 'noTables', formula);
+  assert.deepEqual(['[[5]]d6', '1d[[6]]', '3d6>[[5]]', '[[5]]', 'd[[6]]', 'bad[[6]]', '[[5]] damage', '[[5]]dex'].map((text) => findLinks(text)[0].roll), [true, true, true, false, true, false, false, false]);
 });

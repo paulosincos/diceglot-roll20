@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- A `[[...]]` with only numbers is a roll where no table can be: `[[5]]d6`, `[[10/2]]d6`, `1d[[6]]` and `3d6>[[5]]`. They were errors. `findLinks` says so too (decision DR14).
+- A modifier that is only for dice, as in `{2d6}r1` and `{2d6}!!`, has the error `modifierGroup` after a group. Before, the error said that it did not exist.
+- The documentation says what `isInlineRoll` takes, when a die can have no faces, and what `!p` does with a reroll. A new page has the [compromises](docs/compromises.md).
+- Only for who works on the package: the net compares the code and the values of an error, and not its text (decision DR13), and has three differences of diceglot 2.6.0 (decision DR12).
+
 ## 2.1.0
 
 2026-12-31

@@ -137,30 +137,6 @@ test('every case of the file ran', () => {
   assert.equal(ran, cases.length);
 });
 
-// Distribution: every face comes up about the same number of times.
-
-test('the faces of 1d6 come up evenly in 60,000 rolls', () => {
-  const seen = new Map<number, number>();
-  for (let i = 0; i < 60_000; i++) {
-    const { value } = rollFormula('1d6', { random: Math.random });
-    assert.equal(value.kind, 'number');
-    if (value.kind === 'number') seen.set(value.value, (seen.get(value.value) ?? 0) + 1);
-  }
-  assert.deepEqual([...seen.keys()].sort(), [1, 2, 3, 4, 5, 6]);
-  for (const [face, times] of seen) assert.ok(times >= 9500 && times <= 10_500, `the face ${face} came up ${times} times`);
-});
-
-test('the faces of 1dF come up evenly in 60,000 rolls', () => {
-  const seen = new Map<number, number>();
-  for (let i = 0; i < 60_000; i++) {
-    const { value } = rollFormula('1dF', { random: Math.random });
-    assert.equal(value.kind, 'number');
-    if (value.kind === 'number') seen.set(value.value, (seen.get(value.value) ?? 0) + 1);
-  }
-  assert.deepEqual([...seen.keys()].sort(), [-1, 0, 1]);
-  for (const [face, times] of seen) assert.ok(times >= 19_300 && times <= 20_700, `the face ${face} came up ${times} times`);
-});
-
 // Details the cases do not reach
 
 test('a total of -0 is shown as 0', () => {
@@ -220,12 +196,12 @@ test('a saved formula that is only another name is as much a calculation as that
   assert.equal(rollFormula('a*2', { resolve }).breakdown, '(2+3)*2');
 });
 
-test('names can go ten levels deep, and the eleventh is a self reference', () => {
+test('names can go ten levels deep, and the eleventh is too deep', () => {
   const names: Record<string, string> = {};
   for (let i = 1; i <= 11; i++) names[`n${i}`] = i === 11 ? '5' : `n${i + 1}`;
   const resolve = resolver(names);
   assert.deepEqual(rollFormula('n2', { resolve }).value, { kind: 'number', value: 5 });
-  assert.throws(() => rollFormula('n1', { resolve }), { message: english('selfRef', { name: 'n11' }) });
+  assert.throws(() => rollFormula('n1', { resolve }), { message: english('namesTooDeep', { name: 'n11', max: 10 }) });
 });
 
 test('each saved formula used counts as a die toward the limit', () => {

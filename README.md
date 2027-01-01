@@ -32,7 +32,7 @@ engine.check('2d6', { notation: 'obsidiandiceroller' }).ok; // → true
 | Export | What it is |
 | --- | --- |
 | `roll20` | the notation, for the `notation` of the engine |
-| `isInlineRoll(text)`, `findLinks(text)` | tell an inline roll (`[[2d6]]`) from a table (`[[Weapons]]`), and find both in a text |
+| `isInlineRoll(text, options?)`, `findLinks(text, options?)` | tell an inline roll (`[[2d6]]`) from a table (`[[Weapons]]`), and find both in a text. The options are `functions`, `modifiers` and `limits`, so in a `filter` write `texts.filter((text) => isInlineRoll(text))` |
 | `Link` | the type of what `findLinks` finds |
 | `reviewFormula(formula)`, `Review`, `ReviewOptions` | deprecated: finds the formulas of the Dice Roller notation that mean something else here. It leaves in 3.0.0 |
 
@@ -50,7 +50,7 @@ The package follows [semantic versioning](https://semver.org), at its own pace: 
 
 - [The notation](docs/notation.md): what can be written, the grammar and the parity with the reference.
 - [Moving formulas](docs/moving-formulas.md) from the Dice Roller notation.
-- [Safeguards](docs/safeguards.md) and [decisions](docs/decisions.md): the limits and the choices behind the code.
+- [Safeguards](docs/safeguards.md), [decisions](docs/decisions.md) and [compromises](docs/compromises.md): the limits and the choices behind the code.
 - [The guides of diceglot](https://github.com/paulosincos/diceglot/tree/main/docs): results, errors, limits, names, tables, dice from outside and editing a roll work here as in any notation.
 
 ## Development
