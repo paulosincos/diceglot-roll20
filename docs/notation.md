@@ -32,7 +32,7 @@ The rest of the page explains each part in detail.
 
 - With a count of 0 or less, no die is rolled and the sum is 0. Roll20 uses `0d0` to turn a fixed number into a roll: `{1d8, 4 + 0d0}kh1`.
 - Written directly, the count must be a whole number: `1.5d6` is an error.
-- The faces must be 1 or more, unless the count is 0.
+- The faces must be 1 or more, unless the count is a written 0, as in `0d0`. With a count that is calculated, `(1-1)d0` is an error.
 
 ### The d66 dice in each notation
 
@@ -94,6 +94,7 @@ The order of application is fixed, **no matter the order they were written in**:
 
 - **With `!!`**, the face that decides the reroll is the last one, and the whole die is rolled again: in `1d4!!r1`, a 4 and then a 1 starts again from zero.
 - **Explosion and reroll** look at the natural face, without the -1 of `!p`. The next steps look at the final value.
+- **With `!p` and a reroll,** the -1 is also on the die that was rolled again: `1d6r1!p` with a 1 and then a 4 is 3 ([compromise CR1](compromises.md)).
 - **Explosion, success, sorting and `m`/`mt`** can only appear once per die (`repeatedModifier`). The explosion counts as one among `!`, `!!` and `!p`.
 - **Many `k` or many `d`** on the same die (`4d6dh1dl1`) are an **extension**. They apply in the order they were written, and the keep ones always come before the drop ones.
 - **A condition on `m` and `mt`** applies to the repeated value. In `5d6mt3>4`, it counts a value that appears 3 times and is 4 or more.
@@ -217,6 +218,7 @@ wild(3d4!, 1d6!)+2        →  5, 4, 7       the +2 applies to each one
 | `[[5+3]]` | | 8, breakdown `(5+3)` | [Try it](https://paulosincos.github.io/diceglot/#v=1&f=W1s1KzNdXQ&n=roll20) |
 | `[[2d6]]+3` | 3, 4 | 10, breakdown `([3, 4])+3` | [Try it](https://paulosincos.github.io/diceglot/#v=1&f=W1syZDZdXSsz&n=roll20) |
 | `[[1d4]]d8` | 3 on the 1d4, then three d8 | the count is 3 | [Try it](https://paulosincos.github.io/diceglot/#v=1&f=W1sxZDRdXWQ4&n=roll20) |
+| `[[5]]d6` | 1, 2, 3, 4, 5 | 15: the count is 5 | [Try it](https://paulosincos.github.io/diceglot/#v=1&f=W1s1XV1kNg&n=roll20) |
 | `1d[[2d4]]` | 2 and 3 on the d4s | a die of 5 faces | [Try it](https://paulosincos.github.io/diceglot/#v=1&f=MWRbWzJkNF1d&n=roll20) |
 | `4d8>[[2+3]]` | 2, 4, 5, 8 | 2: the target is 5 | [Try it](https://paulosincos.github.io/diceglot/#v=1&f=NGQ4PltbMiszXV0&n=roll20) |
 | `[[ 4d8>[[2+3]] ]]` | 2, 4, 5, 8 | 2, one inside the other | [Try it](https://paulosincos.github.io/diceglot/#v=1&f=W1sgNGQ4PltbMiszXV0gXV0&n=roll20) |
@@ -229,10 +231,12 @@ A closed `[[...]]` is a **roll** when the text inside:
 1. has another `[[` inside; or
 2. has no `|` and no `#`, is read **whole** as a Roll20 formula, with no text left, and has a die or a function, or is a calculation of only numbers with `+`, `*`, `%` or `**` and at least one operator.
 
+It is also a roll when it is **where no table can be**, and has only numbers and operators: before a `d` (`[[5]]d6`, `[[10/2]]d6`), after it (`1d[[6]]`) and as a target (`3d6>[[5]]`). A program that writes numbers in the place of names makes formulas like these.
+
 All the rest is still a [table](#tables): `[[Weapons]]`, `[[2026-12-16]]`, `[[5]]`, `[[dex]]`, `[[Weapons + Shields]]`, and also `[[-5]]`, `[[1-3]]`, `[[10/12]]`, `[[{1,2}kh1]]` and `[[1d6 fire]]`, where the text inside is not a roll. A `|` or a `#` inside makes it a table: `[[1d6|1]]` is column 1 of the note `1d6`, and that is how a note with that name is read.
 
 - **It is a roll** also when there is a note whose name is already a formula with a die, or a calculation of `+ * % **`: `[[d20]]`, `[[1d6]]`, `[[2d6+3]]`, `[[5+3]]`, `[[2*3]]`, `[[3%2]]`, `[[max(1,2)]]`.
-- **The rule is only one.** The package exports `isInlineRoll(text)`, which decides for a text, and `findLinks(text)`, which finds the closed `[[...]]` and says if each one is a roll or a table. A program that passes `functions` or `modifiers` in the options decides with its own.
+- **The rule is only one.** The package exports `isInlineRoll(text)`, which decides for the text inside, with nothing around it, and `findLinks(text)`, which finds the closed `[[...]]` and says if each one is a roll or a table. A program that passes `functions` or `modifiers` in the options decides with its own.
 - **Brackets** are counted until they close: `[[1d6[fire]]]` and `[[ 4d8>[[2+3]] ]]` close at the end. `[[fire] 1d6` and `1d6 [[fire]` are still labels, because they do not close.
 
 ### What it is worth

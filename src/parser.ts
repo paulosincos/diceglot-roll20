@@ -70,15 +70,15 @@ export interface Link {
 }
 
 /**
- * The operators of a calculation that is only numbers with `+`, `*`, `%` or `**`; null when it is anything else.
+ * The operators of a calculation that is only numbers, with the operators of `allowed`; null when it is anything else.
  * Safeguard S22 (docs/safeguards.md): a list of what is left, so a chain of thousands of operators cannot overflow the stack.
  */
-function operators(node: FormulaNode): number | null {
+function operators(node: FormulaNode, allowed: readonly Operator[]): number | null {
   let count = 0;
   const todo: FormulaNode[] = [node];
   for (let next = todo.pop(); next !== undefined; next = todo.pop()) {
     if (next.type === 'paren') todo.push(next.expr);
-    else if (next.type === 'binary' && next.op !== '-' && next.op !== '/') {
+    else if (next.type === 'binary' && allowed.includes(next.op)) {
       count++;
       todo.push(next.left, next.right);
     } else if (next.type !== 'number') return null;
@@ -90,21 +90,28 @@ function operators(node: FormulaNode): number | null {
  * Does the text between `[[` and `]]` make an inline roll, and not a table? It does when it has another `[[`. It
  * does not when it has a `|` or a `#`. Otherwise it does when all of it is a formula of this notation, with nothing left
  * over, that has a die or a function call, or is a calculation of only numbers with at least one `+`, `*`, `%` or `**`.
- * So `[[Armas]]`, `[[5]]`, `[[2026-12-16]]` and `[[10/12]]` are tables, and `[[1d6]]` and `[[5+3]]` are rolls.
+ * So `[[Weapons]]`, `[[5]]`, `[[2026-12-16]]` and `[[10/12]]` are tables, and `[[1d6]]` and `[[5+3]]` are rolls.
+ * It looks only at the text inside. In a formula, `[[5]]d6` and `1d[[6]]` are rolls too, and `findLinks` says so.
  */
 export function isInlineRoll(inside: string, options?: ReadOptions): boolean {
   return readsAsRoll(inside, readContext(options));
 }
 
-/** The same, for the parser, which has what it reads with. */
-function readsAsRoll(inside: string, context: ReadContext): boolean {
+/** The operators that no date and no fraction has. */
+const NOT_IN_NAMES: readonly Operator[] = ['+', '*', '%', '**'];
+
+/**
+ * The same, for the parser, which has what it reads with. `noTable`: the link is where no table can be, such as the count of the dice, so
+ * any calculation of numbers is a roll there, and a number alone too.
+ */
+function readsAsRoll(inside: string, context: ReadContext, noTable = false): boolean {
   if (inside.includes('[[')) return true;
   if (/[|#]/.test(inside)) return false;
   try {
     // With no `[[` inside, this reads nothing but the text itself.
     const read = parse(inside, context);
     if (read.end < inside.replace(/\s+$/, '').length) return false;
-    return hasDiceOrCall(read.tree) || (operators(read.tree) ?? 0) > 0;
+    return hasDiceOrCall(read.tree) || (noTable ? operators(read.tree, [...NOT_IN_NAMES, '-', '/']) !== null : (operators(read.tree, NOT_IN_NAMES) ?? 0) > 0);
   } catch (e) {
     if (e instanceof DiceError) return false;
     throw e;
@@ -119,7 +126,9 @@ function linkIn(s: string, i: number, match: Int32Array, context: ReadContext): 
   const end = linkEnd(s, i, match);
   if (end === null) return null;
   const inside = s.slice(i + 2, end - 2);
-  const roll = readsAsRoll(inside, context);
+  // The count of the dice (`[[5]]d6`), their faces (`1d[[6]]`) and a target (`3d6>[[5]]`) are never a table.
+  const noTable = /^d(?:[\d%(]|\[\[|f(?!\w))/i.test(s.slice(end, end + 3)) || /[<>=]$|(?:[\d)\]]|^|[^\w])d$/i.test(s.slice(Math.max(0, i - 2), i));
+  const roll = readsAsRoll(inside, context, noTable);
   return roll || (inside !== '' && !/[[\]]/.test(inside)) ? { start: i, end, inside, roll } : null;
 }
 
@@ -532,11 +541,23 @@ class Parser {
       if (modifier.after === 'success' && parts.successes.length === 0) throw new DiceError(message('failureAlone', { pos: start + 1 }));
       modifier.build(parts, this.readArg(modifier, written));
     }
+    const die = isDie ? undefined : this.onlyOnDice();
+    if (die !== undefined) throw new DiceError(message('modifierGroup', { name: die }));
     if (isWord(this.r.peek())) {
       const name = /^\w+/.exec(this.r.rest())?.[0] ?? '';
       throw new DiceError(message('unknownModifier', { name, pos: this.r.position + 1 }));
     }
     return parts;
+  }
+
+  /** The modifier at the cursor that exists only for dice, such as the `r` of `{2d6}r1`, as it is written. */
+  private onlyOnDice(): string | undefined {
+    const { die, group } = lookupOf(this.context.modifiers);
+    const found = die.find(([name]) => this.r.startsWithIgnoreCase(name))?.[0];
+    if (found === undefined || group.some(([name]) => name === found)) return undefined;
+    const end = this.r.position + found.length;
+    // `rage` is not an `r`.
+    return /^[a-z]/i.test(found) && isNameStart(this.r.text[end]) ? undefined : this.r.slice(this.r.position, end);
   }
 
   /**

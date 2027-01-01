@@ -12,7 +12,7 @@
   "tests/legacy-resources.test.ts": "132ad2d7ce79ba809941c2d1bc314319f98bff883d7b2176359197b0e1dc5b39",
   "tests/legacy/api-0.1.1.md": "d2a4a6d02cf2c2db1839f751e3a27f8ff13f70f4a627d41a52c6d3c83eb76cd3",
   "tests/legacy/cases.ts": "e7525d5e18512b96c0b132575a5b3781880205858a52008ba5111669e494c127",
-  "tests/legacy/compare.ts": "6650261103c8a63ef55d65b27b3d371aadf4552d50b755d5e1ead7952c8a11ce",
+  "tests/legacy/compare.ts": "13564ed09fd816edee5e8d24a07741b0910e6d09d4f3363e90a74ecde855def3",
   "tests/legacy/extensions.ts": "ff3e0169c6e11dd67a76e978e0fc14443ded05aad4635bf8404ef379e1960836",
   "tests/legacy/generate.ts": "e6297de255b3fb246a4008268cf9a754101445eb1b338e668b83d3cecfcedd8c",
   "tests/legacy/helpers-0.1.1.ts": "6c8c16ef53ad0eded6aff7329d90ceab2547abc684a508cf7eca026f9a40af94",
@@ -23,7 +23,7 @@
   "tests/legacy/resources.ts": "2f7497f3a98177a7f2c2ddb0d74fb6aaa724791c8f6d3b1394429df21bc48c05",
   "tests/legacy/rolls.json.gz": "89ca4b3d66d8deed69df25e560dffe8798cf011fffa4a88648682f79dd95ca6e",
   "tests/legacy/types-0.1.1.ts": "65f761cc5ea8622c78ed302ac56452bec2ff6c5f2f73294a707956e1f4b5fe05",
-  "tests/notation-cases.test.ts": "4d53c8c653c63b6ab0ca5aadbeb585ada7d9c3ac1ab919d74efdd67e6969407f",
+  "tests/notation-cases.test.ts": "c9302f30442008a8263f9cfaf0ab2e134fb2ed85d219360d5be00fb8c8620839",
   "tests/parity-notations.test.ts": "5804372e97b48736fdff1c5cd1992728a96197a83b69b129b6789749f7ed3107",
-  "tests/parity-roll20.test.ts": "3f7defcd96d800601e241a7a4d54b210e837caefbef73b36bd8f93cf3d90000e"
+  "tests/parity-roll20.test.ts": "aa5f8774f4c5d695d00d06cbedd3bf1ed507810a3f539258e1db902f5138e2b8"
 }

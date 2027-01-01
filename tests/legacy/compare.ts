@@ -398,7 +398,7 @@ function compareSides(api: Api, l: Side, c: Side, freed: Set<string>, variant: V
   for (const key of FIELDS_OF_API[api]) keys.add(key);
   for (const key of keys) {
     if (freed.has(key)) continue;
-    if (!same(l.fields[key], c.fields[key])) out.push({ field: key, legacy: l.fields[key], current: c.fields[key] });
+    if (!same(wordless(l.fields[key]), wordless(c.fields[key]))) out.push({ field: key, legacy: l.fields[key], current: c.fields[key] });
   }
   if (c.extra && c.extra.drawsLength !== c.extra.expected) out.push({ field: 'extra.drawsLength', legacy: c.extra.expected, current: c.extra.drawsLength });
   if (!freed.has('draws') && !same(l.draws, c.draws)) out.push({ field: 'draws', legacy: l.draws, current: c.draws });
@@ -406,6 +406,16 @@ function compareSides(api: Api, l: Side, c: Side, freed: Set<string>, variant: V
     out.push({ field: 'loaderCalls', legacy: l.loaderCalls, current: c.loaderCalls });
   }
   return out;
+}
+
+/**
+ * A message of an error without its English text: the words are the engine's, and may change in a minor version, so what is
+ * compared is the code and the values (decision DR13). A value can be a message too, as in `savedFormula`.
+ */
+function wordless(value: unknown): unknown {
+  if (typeof value !== 'object' || value === null || !('code' in value && 'vars' in value)) return value;
+  const { vars, ...rest } = value as Record<string, unknown>;
+  return { ...rest, text: undefined, vars: vars && Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, wordless(v)])) };
 }
 
 /** The parts an entry frees on `api`. */

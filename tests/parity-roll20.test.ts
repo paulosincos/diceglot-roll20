@@ -4,6 +4,7 @@ import test from 'node:test';
 
 import { facade } from './legacy/adapter.ts';
 import { english, resolver, rollFormula } from './legacy/helpers-0.1.1.ts';
+import { mulberry32 } from './legacy/prng.ts';
 import type { Highlight, RollRequest } from './legacy/types-0.1.1.ts';
 
 const { DiceError } = facade;
@@ -96,9 +97,10 @@ const table: RollRequest['table'] = () => ({ pick: (random) => (random(), { text
 for (const { formula, roll20 } of parity.extensions) {
   test(`extension (Roll20 ${roll20}): ${shown(formula)}`, () => {
     ran.extensions++;
-    // A few rolls with real chance, so a face that breaks the formula has a chance to show.
+    // A few rolls with a fixed seed, so a failure can be seen again, and a face that breaks the formula has a chance to show.
+    const source = mulberry32(1);
     for (let i = 0; i < 20; i++) {
-      assert.doesNotThrow(() => rollFormula(formula, { random: Math.random, resolve: resolveFields, table }), formula);
+      assert.doesNotThrow(() => rollFormula(formula, { random: source, resolve: resolveFields, table }), formula);
     }
   });
 }
@@ -118,7 +120,7 @@ for (const { formula, error } of parity.refused) {
     ran.refused++;
     let message: string | null = null;
     try {
-      rollFormula(formula, { random: Math.random, resolve: resolveFields });
+      rollFormula(formula, { random: mulberry32(1), resolve: resolveFields });
     } catch (e) {
       if (!(e instanceof DiceError)) throw e;
       message = e.message;
@@ -136,7 +138,7 @@ for (const { formula, error, char, pos } of parity.tabletop) {
     ran.tabletop++;
     let caught: DiceError | null = null;
     try {
-      rollFormula(formula, { random: Math.random, resolve: resolveFields });
+      rollFormula(formula, { random: mulberry32(1), resolve: resolveFields });
     } catch (e) {
       if (!(e instanceof DiceError)) throw e;
       caught = e;
