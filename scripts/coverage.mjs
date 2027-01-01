@@ -26,7 +26,7 @@ mkdirSync(temp, { recursive: true });
 rmSync(v8, { recursive: true, force: true });
 mkdirSync(v8, { recursive: true });
 
-const run = spawnSync(process.execPath, ['--test', '--test-reporter=tap', `--test-reporter-destination=${join(temp, 'tests.tap')}`, 'tests/*.test.ts'], {
+const run = spawnSync(process.execPath, ['--test', '--test-reporter=tap', `--test-reporter-destination=${join(temp, 'tests.tap')}`, '--test-reporter=./scripts/count-tests.mjs', `--test-reporter-destination=${join(temp, 'tests.json')}`, 'tests/*.test.ts'], {
   cwd: root,
   stdio: ['ignore', 'inherit', 'inherit'],
   shell: false,
@@ -177,8 +177,13 @@ const summary = (f) => ({ lines: percent(f.LH, f.LF), branches: percent(f.BRH, f
 
 const tap = readFileSync(join(temp, 'tests.tap'), 'utf8');
 const count = (name) => Number(new RegExp(`^# ${name} (\\d+)`, 'm').exec(tap)?.[1] ?? NaN);
-const tests = count('tests');
 const failed = count('fail');
+const perTestFile = JSON.parse(readFileSync(join(temp, 'tests.json'), 'utf8'));
+// The tests of the frozen files are not in the number (DR17): S11 keeps those files as they are.
+const frozen = JSON.parse(readFileSync(join(root, 'tests', 'legacy', 'frozen.json'), 'utf8'));
+const numberOf = (isWanted) => Object.entries(perTestFile).reduce((sum, [name, n]) => sum + (isWanted(`tests/${name}` in frozen) ? n : 0), 0);
+const tests = numberOf((isFrozen) => !isFrozen);
+const frozenTests = numberOf((isFrozen) => isFrozen);
 
 if (process.argv.includes('--measure')) {
   const perFile = {};
@@ -193,6 +198,7 @@ if (process.argv.includes('--measure')) {
 
 const floors = JSON.parse(readFileSync(join(root, 'tests', 'legacy', 'floors.json'), 'utf8'));
 const problems = [];
+if (count('tests') !== tests + frozenTests) problems.push(`Node ran ${count('tests')} tests, and the files have ${tests + frozenTests}.`);
 if (failed !== 0) problems.push(`${failed} tests failed.`);
 if (!(tests >= floors.tests)) problems.push(`Only ${tests} tests ran; the floor is ${floors.tests}.`);
 const all = summary(total);
@@ -212,7 +218,7 @@ for (const [name, floor] of Object.entries(floors.files)) {
 }
 for (const name of Object.keys(files)) if (!(name in floors.files)) problems.push(`${name} has no floor in tests/legacy/floors.json: add the one it measures.`);
 
-console.log(`tests ${tests} (floor ${floors.tests}); lines ${all.lines.toFixed(2)} %, branches ${all.branches.toFixed(2)} %, functions ${all.functions.toFixed(2)} %`);
+console.log(`tests ${tests} (floor ${floors.tests}), and ${frozenTests} of frozen files; lines ${all.lines.toFixed(2)} %, branches ${all.branches.toFixed(2)} %, functions ${all.functions.toFixed(2)} %`);
 if (problems.length > 0) {
   console.error(problems.join('\n'));
   process.exit(1);
