@@ -9,3 +9,11 @@ The decisions that a limit held back: a file that does not change, a safeguard o
 - **What we did:** the page of the notation says it.
 - **To change it:** look at what the reference does. If it gives 4, it is a fix of parity, in the engine and in the recorded answers.
 - **Status:** open
+
+### CR2. Dice in a comment have a note, and are not refused
+
+- **We wanted:** `1d8 slashing + 2d6` to be an error. The `2d6` is taken as a comment and is not rolled, so the total is wrong.
+- **What stopped it:** such a formula rolls today, and a comment may have dice or a number in it on purpose. To refuse it is a major version. Two of the recorded rolls have such a text too (S11).
+- **What we did:** the roll goes on, with a note in `outcome.notes` (DR15). A program has to show it.
+- **To change it:** refuse it in the next major version, if the note is not enough.
+- **Status:** open
