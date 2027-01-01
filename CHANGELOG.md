@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.2.0
+
+2027-01-01
+
 - A `[[...]]` with only numbers is a roll where no table can be: `[[5]]d6`, `[[10/2]]d6`, `1d[[6]]` and `3d6>[[5]]`. They were errors. `findLinks` says so too (decision DR14).
 - A modifier that is only for dice, as in `{2d6}r1` and `{2d6}!!`, has the error `modifierGroup` after a group. Before, the error said that it did not exist.
 - The documentation says what `isInlineRoll` takes, when a die can have no faces, and what `!p` does with a reroll. A new page has the [compromises](docs/compromises.md).

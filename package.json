@@ -1,6 +1,6 @@
 {
   "name": "diceglot-roll20",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "The Roll20 dice notation for the diceglot engine. Not affiliated with Roll20.",
   "keywords": [
     "dice",
